@@ -2,6 +2,7 @@ import React, { useEffect } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import notificationService from "../services/notificationService";
+import { useThemeStore } from "../stores/themeStore";
 
 interface WeatherWidgetProps {
   temperature: number;
@@ -53,65 +54,123 @@ export const WeatherWidget: React.FC<WeatherWidgetProps> = ({
     });
   }, [weatherAlerts]);
 
+  const { colors } = useThemeStore();
+
   return (
-    <View className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
-      <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-lg font-bold text-gray-800">{location}</Text>
-        <Ionicons name="location" size={16} color="#6b7280" />
-      </View>
-
-      <View className="flex-row items-center justify-between">
-        <View className="flex-row items-center">
-          <Ionicons
-            name={getWeatherIcon(condition)}
-            size={32}
-            color="#f59e0b"
-          />
-          <View className="ml-3">
-            <Text className="text-2xl font-bold text-gray-800">
-              {temperature}°C
-            </Text>
-            <Text className="text-sm text-gray-600 capitalize">
-              {condition}
-            </Text>
-          </View>
-        </View>
-
-        <View className="items-end">
+    <View
+      className="rounded-2xl shadow-sm border overflow-hidden"
+      style={{
+        backgroundColor: colors.surface,
+        borderColor: colors.border,
+      }}
+    >
+      <View className="px-4 py-4">
+        <View className="flex-row items-center justify-between mb-4">
           <View className="flex-row items-center">
-            <Ionicons name="water" size={16} color="#3b82f6" />
-            <Text className="text-sm text-gray-700 ml-1">{humidity}%</Text>
-          </View>
-          <Text className="text-xs text-gray-500">Humidity</Text>
-        </View>
-      </View>
-
-      {/* Weather Alerts */}
-      {weatherAlerts.length > 0 && (
-        <View className="mt-3 pt-3 border-t border-gray-200">
-          <Text className="text-sm font-semibold text-red-600 mb-2">
-            ⚠️ Weather Alerts
-          </Text>
-          {weatherAlerts.map((alert, index) => (
-            <TouchableOpacity
-              key={index}
-              className="bg-red-50 p-2 rounded mb-1"
-              onPress={() => {
-                notificationService.sendWeatherAlertNotification(
-                  alert.type,
-                  alert.description,
-                  alert.severity
-                );
-              }}
+            <Ionicons name="location" size={18} color={colors.primary} />
+            <Text
+              className="text-base font-semibold ml-2"
+              style={{ color: colors.text }}
             >
-              <Text className="text-xs font-medium text-red-800">
-                {alert.event}
-              </Text>
-              <Text className="text-xs text-red-600">{alert.description}</Text>
-            </TouchableOpacity>
-          ))}
+              {location}
+            </Text>
+          </View>
         </View>
-      )}
+
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center">
+            <View
+              className="w-14 h-14 rounded-full items-center justify-center"
+              style={{ backgroundColor: colors.primaryLight }}
+            >
+              <Ionicons
+                name={getWeatherIcon(condition)}
+                size={32}
+                color={colors.primary}
+              />
+            </View>
+            <View className="ml-4">
+              <Text
+                className="text-2xl font-bold"
+                style={{ color: colors.text }}
+              >
+                {temperature}°C
+              </Text>
+              <Text
+                className="text-sm capitalize"
+                style={{ color: colors.textSecondary }}
+              >
+                {condition}
+              </Text>
+            </View>
+          </View>
+
+          <View className="items-end">
+            <View
+              className="px-3 py-1.5 rounded-full flex-row items-center"
+              style={{ backgroundColor: colors.surfaceSecondary }}
+            >
+              <Ionicons name="water" size={16} color={colors.primary} />
+              <Text
+                className="text-sm font-medium ml-1.5"
+                style={{ color: colors.text }}
+              >
+                {humidity}%
+              </Text>
+            </View>
+            <Text
+              className="text-xs mt-1"
+              style={{ color: colors.textSecondary }}
+            >
+              Humidity
+            </Text>
+          </View>
+        </View>
+
+        {/* Weather Alerts */}
+        {weatherAlerts.length > 0 && (
+          <View
+            className="mt-4 pt-4 border-t"
+            style={{ borderColor: colors.border }}
+          >
+            <View className="flex-row items-center mb-2">
+              <Ionicons name="warning" size={18} color={colors.error} />
+              <Text
+                className="text-base font-semibold ml-2"
+                style={{ color: colors.error }}
+              >
+                Weather Alerts
+              </Text>
+            </View>
+            <View className="space-y-2">
+              {weatherAlerts.map((alert, index) => (
+                <TouchableOpacity
+                  key={index}
+                  className="p-3 rounded-xl"
+                  style={{ backgroundColor: colors.errorLight }}
+                  onPress={() => {
+                    notificationService.sendWeatherAlertNotification(
+                      alert.type,
+                      alert.description,
+                      alert.severity
+                    );
+                  }}
+                >
+                  <Text
+                    className="text-sm font-semibold mb-0.5"
+                    style={{ color: colors.error }}
+                  >
+                    {alert.event}
+                  </Text>
+                  <Text className="text-xs" style={{ color: colors.error }}>
+                    {alert.description}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+        )}
+      </View>
     </View>
   );
 };

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1082996594380",
+    "project_id": "garderngenius",
+    "storage_bucket": "garderngenius.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1082996594380:android:184b3e1fbd723c59c25469",
+        "android_client_info": {
+          "package_name": "com.gardengenius.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUuUM6FvmEDhrqmZLml7fJ5rrz6RnmSiU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

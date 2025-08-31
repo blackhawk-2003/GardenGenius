@@ -94,7 +94,7 @@ export default function LoginScreen() {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const serverUrl = "http://10.202.212.128:3000/health";
+        const serverUrl = "http://10.184.223.128:3000/health";
         console.log(`LoginScreen: Testing server at ${serverUrl}`);
 
         const testResponse = await fetch(serverUrl, {
@@ -113,7 +113,7 @@ export default function LoginScreen() {
         console.error("LoginScreen: Server not reachable:", testError);
         Alert.alert(
           "Connection Error",
-          "Cannot connect to server. Please check if the server is running on http://10.202.212.128:3000"
+          "Cannot connect to server. Please check if the server is running on http://10.184.223.128:3000"
         );
         setLoading(false);
         return;
@@ -155,26 +155,33 @@ export default function LoginScreen() {
     >
       <ScrollView
         className="flex-1"
-        style={{ backgroundColor: colors.surface }}
+        style={{ backgroundColor: colors.background }}
+        showsVerticalScrollIndicator={false}
       >
         <View className="flex-1 justify-center px-6 py-12">
           {/* Header */}
-          <View className="items-center mb-10">
+          <View className="items-center mb-12">
             <View
-              className="w-28 h-28 rounded-full items-center justify-center mb-6 shadow-xl border-4"
+              className="w-32 h-32 rounded-3xl items-center justify-center mb-8 shadow-2xl"
               style={{
                 backgroundColor: colors.surface,
-                borderColor: colors.primaryLight,
+                shadowColor: colors.primary,
+                shadowOffset: { width: 0, height: 8 },
+                shadowOpacity: 0.2,
+                shadowRadius: 16,
+                elevation: 16,
+                borderWidth: 1,
+                borderColor: colors.border,
               }}
             >
               <Image
                 source={require("../../assets/images/logo.png")}
-                className="w-20 h-20"
+                className="w-24 h-24"
                 resizeMode="contain"
               />
             </View>
             <Text
-              className="text-4xl font-bold mb-2"
+              className="text-4xl font-bold mb-3"
               style={{ color: colors.text }}
             >
               Welcome Back
@@ -187,47 +194,62 @@ export default function LoginScreen() {
             </Text>
           </View>
 
-          {/* Login Form */}
-          <View className="space-y-6">
+          {/* Login Form Card */}
+          <View
+            className="rounded-3xl shadow-lg border p-6 mb-8"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
             {/* Email Input */}
-            <View>
+            <View className="mb-6">
               <Text
-                className="text-sm font-semibold mb-3"
+                className="text-base font-semibold mb-3"
                 style={{ color: colors.text }}
               >
                 Email Address
               </Text>
               <View
-                className="p-4 rounded-xl border-2 shadow-sm"
+                className="rounded-2xl border overflow-hidden"
                 style={{
                   backgroundColor: isFocused.email
                     ? colors.primaryLight
                     : errors.email
-                    ? colors.error + "20"
-                    : colors.input,
+                    ? colors.error + "10"
+                    : colors.surfaceSecondary,
                   borderColor: isFocused.email
                     ? colors.primary
                     : errors.email
                     ? colors.error
-                    : colors.inputBorder,
+                    : colors.border,
+                  borderWidth: isFocused.email || errors.email ? 2 : 1,
                 }}
               >
-                <View className="flex-row items-center">
-                  <Ionicons
-                    name="mail-outline"
-                    size={20}
-                    color={
-                      isFocused.email ? colors.primary : colors.textSecondary
-                    }
-                    style={{ marginRight: 12 }}
-                  />
+                <View className="flex-row items-center px-4 py-3.5">
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                    style={{
+                      backgroundColor: isFocused.email
+                        ? colors.primary + "20"
+                        : colors.surfaceSecondary,
+                    }}
+                  >
+                    <Ionicons
+                      name="mail"
+                      size={20}
+                      color={
+                        isFocused.email ? colors.primary : colors.textSecondary
+                      }
+                    />
+                  </View>
                   <TextInput
-                    className="flex-1 text-lg"
+                    className="flex-1 text-base font-medium"
                     style={{ color: colors.text }}
                     value={email}
                     onChangeText={setEmail}
                     placeholder="Enter your email"
-                    placeholderTextColor={colors.placeholder}
+                    placeholderTextColor={colors.textSecondary}
                     keyboardType="email-address"
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -237,54 +259,72 @@ export default function LoginScreen() {
                 </View>
               </View>
               {errors.email && (
-                <Text
-                  className="text-sm mt-2 ml-1"
-                  style={{ color: colors.error }}
-                >
-                  {errors.email}
-                </Text>
+                <View className="flex-row items-center mt-2 ml-1">
+                  <Ionicons
+                    name="alert-circle"
+                    size={16}
+                    color={colors.error}
+                  />
+                  <Text
+                    className="text-sm ml-1"
+                    style={{ color: colors.error }}
+                  >
+                    {errors.email}
+                  </Text>
+                </View>
               )}
             </View>
 
             {/* Password Input */}
-            <View>
+            <View className="mb-8">
               <Text
-                className="text-sm font-semibold mb-3"
+                className="text-base font-semibold mb-3"
                 style={{ color: colors.text }}
               >
                 Password
               </Text>
               <View
-                className="p-4 rounded-xl border-2 shadow-sm"
+                className="rounded-2xl border overflow-hidden"
                 style={{
                   backgroundColor: isFocused.password
                     ? colors.primaryLight
                     : errors.password
-                    ? colors.error + "20"
-                    : colors.input,
+                    ? colors.error + "10"
+                    : colors.surfaceSecondary,
                   borderColor: isFocused.password
                     ? colors.primary
                     : errors.password
                     ? colors.error
-                    : colors.inputBorder,
+                    : colors.border,
+                  borderWidth: isFocused.password || errors.password ? 2 : 1,
                 }}
               >
-                <View className="flex-row items-center">
-                  <Ionicons
-                    name="lock-closed-outline"
-                    size={20}
-                    color={
-                      isFocused.password ? colors.primary : colors.textSecondary
-                    }
-                    style={{ marginRight: 12 }}
-                  />
+                <View className="flex-row items-center px-4 py-3.5">
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                    style={{
+                      backgroundColor: isFocused.password
+                        ? colors.primary + "20"
+                        : colors.surfaceSecondary,
+                    }}
+                  >
+                    <Ionicons
+                      name="lock-closed"
+                      size={20}
+                      color={
+                        isFocused.password
+                          ? colors.primary
+                          : colors.textSecondary
+                      }
+                    />
+                  </View>
                   <TextInput
-                    className="flex-1 text-lg"
+                    className="flex-1 text-base font-medium"
                     style={{ color: colors.text }}
                     value={password}
                     onChangeText={setPassword}
                     placeholder="Enter your password"
-                    placeholderTextColor={colors.placeholder}
+                    placeholderTextColor={colors.textSecondary}
                     secureTextEntry={!showPassword}
                     autoCapitalize="none"
                     onFocus={() => handleInputFocus("password")}
@@ -292,7 +332,8 @@ export default function LoginScreen() {
                   />
                   <TouchableOpacity
                     onPress={() => setShowPassword(!showPassword)}
-                    className="p-1"
+                    className="p-2 rounded-full"
+                    style={{ backgroundColor: colors.surfaceSecondary }}
                   >
                     <Ionicons
                       name={showPassword ? "eye-off" : "eye"}
@@ -303,40 +344,48 @@ export default function LoginScreen() {
                 </View>
               </View>
               {errors.password && (
-                <Text
-                  className="text-sm mt-2 ml-1"
-                  style={{ color: colors.error }}
-                >
-                  {errors.password}
-                </Text>
+                <View className="flex-row items-center mt-2 ml-1">
+                  <Ionicons
+                    name="alert-circle"
+                    size={16}
+                    color={colors.error}
+                  />
+                  <Text
+                    className="text-sm ml-1"
+                    style={{ color: colors.error }}
+                  >
+                    {errors.password}
+                  </Text>
+                </View>
               )}
             </View>
 
             {/* Sign In Button */}
             <TouchableOpacity
-              className="p-5 rounded-2xl shadow-2xl"
+              className="py-4 rounded-2xl mb-2"
               style={{
                 backgroundColor: loading ? colors.textMuted : colors.primary,
-                shadowColor: "#000",
-                shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: 0.3,
-                shadowRadius: 12,
-                elevation: 12,
+                shadowColor: colors.primary,
+                shadowOffset: { width: 0, height: 4 },
+                shadowOpacity: 0.2,
+                shadowRadius: 8,
+                elevation: 8,
               }}
               onPress={handleLogin}
               disabled={loading}
+              activeOpacity={0.8}
             >
               {loading ? (
                 <View className="flex-row items-center justify-center">
-                  <ActivityIndicator color="white" size="large" />
-                  <Text className="text-white text-center font-bold text-xl ml-3">
+                  <ActivityIndicator color="white" />
+                  <Text className="text-white text-center font-bold text-base ml-2">
                     Signing In...
                   </Text>
                 </View>
               ) : (
                 <View className="flex-row items-center justify-center">
-                  <Ionicons name="log-in-outline" size={24} color="white" />
-                  <Text className="text-white text-center font-bold text-xl ml-3">
+                  <Ionicons name="log-in" size={20} color="white" />
+                  <Text className="text-white text-center font-bold text-base ml-2">
                     Sign In
                   </Text>
                 </View>
@@ -345,14 +394,21 @@ export default function LoginScreen() {
           </View>
 
           {/* Register Link */}
-          <View className="mt-10 items-center">
-            <View className="flex-row items-center">
-              <Text className="text-lg" style={{ color: colors.textSecondary }}>
+          <View className="items-center">
+            <View className="flex-row items-center bg-white/10 px-6 py-4 rounded-2xl">
+              <Text
+                className="text-base"
+                style={{ color: colors.textSecondary }}
+              >
                 Don&apos;t have an account?{" "}
               </Text>
-              <TouchableOpacity onPress={handleRegister}>
+              <TouchableOpacity
+                onPress={handleRegister}
+                className="ml-1"
+                activeOpacity={0.7}
+              >
                 <Text
-                  className="font-bold text-lg underline"
+                  className="font-bold text-base"
                   style={{ color: colors.primary }}
                 >
                   Sign Up

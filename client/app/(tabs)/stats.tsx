@@ -82,13 +82,13 @@ export default function StatsScreen() {
     setRefreshing(false);
   };
 
-  const StatCard = ({ 
-    title, 
-    value, 
-    subtitle, 
-    icon, 
-    color, 
-    onPress 
+  const StatCard = ({
+    title,
+    value,
+    subtitle,
+    icon,
+    color,
+    onPress,
   }: {
     title: string;
     value: string | number;
@@ -117,16 +117,13 @@ export default function StatsScreen() {
         >
           <Ionicons name={icon as any} size={20} color={color} />
         </View>
-        <Ionicons 
-          name="chevron-forward" 
-          size={16} 
-          color={colors.textSecondary} 
+        <Ionicons
+          name="chevron-forward"
+          size={16}
+          color={colors.textSecondary}
         />
       </View>
-      <Text
-        className="text-2xl font-bold mb-1"
-        style={{ color: colors.text }}
-      >
+      <Text className="text-2xl font-bold mb-1" style={{ color: colors.text }}>
         {value}
       </Text>
       <Text
@@ -136,21 +133,18 @@ export default function StatsScreen() {
         {title}
       </Text>
       {subtitle && (
-        <Text
-          className="text-xs mt-1"
-          style={{ color: colors.textSecondary }}
-        >
+        <Text className="text-xs mt-1" style={{ color: colors.textSecondary }}>
           {subtitle}
         </Text>
       )}
     </TouchableOpacity>
   );
 
-  const ProgressBar = ({ 
-    value, 
-    max, 
-    color, 
-    height = 8 
+  const ProgressBar = ({
+    value,
+    max,
+    color,
+    height = 8,
   }: {
     value: number;
     max: number;
@@ -177,52 +171,118 @@ export default function StatsScreen() {
     );
   };
 
-  const CategoryCard = ({ 
-    category, 
-    count, 
-    total 
+  const CategoryCard = ({
+    category,
+    count,
+    total,
   }: {
     category: string;
     count: number;
     total: number;
   }) => {
     const percentage = total > 0 ? (count / total) * 100 : 0;
-    const categoryColors = {
-      "Indoor": colors.primary,
-      "Outdoor": colors.success,
-      "Succulent": colors.warning,
-      "Herb": colors.info,
-      "Flower": colors.error,
-      "Tree": colors.secondary,
+    const categoryInfo = {
+      Indoor: {
+        color: colors.primary,
+        icon: "home",
+        description: "Plants thriving in indoor environments",
+        careLevel: "Easy to moderate",
+      },
+      Outdoor: {
+        color: colors.success,
+        icon: "sunny",
+        description: "Plants growing in outdoor gardens",
+        careLevel: "Moderate",
+      },
+      Succulent: {
+        color: colors.warning,
+        icon: "water",
+        description: "Drought-resistant desert plants",
+        careLevel: "Easy",
+      },
+      Herb: {
+        color: colors.info,
+        icon: "leaf",
+        description: "Culinary and medicinal plants",
+        careLevel: "Easy to moderate",
+      },
+      Flower: {
+        color: colors.error,
+        icon: "flower",
+        description: "Ornamental flowering plants",
+        careLevel: "Moderate to high",
+      },
+      Tree: {
+        color: colors.secondary,
+        icon: "expand",
+        description: "Large woody perennial plants",
+        careLevel: "Moderate to high",
+      },
     };
-    const color = categoryColors[category as keyof typeof categoryColors] || colors.primary;
+
+    const info = categoryInfo[category as keyof typeof categoryInfo] || {
+      color: colors.primary,
+      icon: "leaf",
+      description: "Other plant types",
+      careLevel: "Varies",
+    };
 
     return (
       <View
         className="p-4 rounded-xl mb-3"
-        style={{ backgroundColor: colors.surface }}
+        style={{ backgroundColor: colors.surfaceSecondary }}
       >
-        <View className="flex-row items-center justify-between mb-2">
-          <Text
-            className="text-lg font-semibold"
-            style={{ color: colors.text }}
+        <View className="flex-row items-start mb-3">
+          <View
+            className="w-10 h-10 rounded-full items-center justify-center mr-3"
+            style={{ backgroundColor: info.color + "20" }}
           >
-            {category}
-          </Text>
-          <Text
-            className="text-lg font-bold"
-            style={{ color }}
-          >
-            {count}
-          </Text>
+            <Ionicons name={info.icon as any} size={20} color={info.color} />
+          </View>
+          <View className="flex-1">
+            <View className="flex-row items-center justify-between">
+              <Text
+                className="text-base font-semibold"
+                style={{ color: colors.text }}
+              >
+                {category}
+              </Text>
+              <View
+                className="px-3 py-1 rounded-full"
+                style={{ backgroundColor: info.color + "20" }}
+              >
+                <Text
+                  className="text-sm font-medium"
+                  style={{ color: info.color }}
+                >
+                  {count} plants
+                </Text>
+              </View>
+            </View>
+            <Text
+              className="text-sm mt-1"
+              style={{ color: colors.textSecondary }}
+            >
+              {info.description}
+            </Text>
+          </View>
         </View>
-        <ProgressBar value={count} max={total} color={color} />
-        <Text
-          className="text-xs mt-1"
-          style={{ color: colors.textSecondary }}
-        >
-          {percentage.toFixed(1)}% of your collection
-        </Text>
+        <View className="space-y-2">
+          <View className="flex-row justify-between items-center">
+            <Text className="text-xs" style={{ color: colors.textSecondary }}>
+              Care Level: {info.careLevel}
+            </Text>
+            <Text className="text-xs" style={{ color: info.color }}>
+              {percentage.toFixed(1)}% of collection
+            </Text>
+          </View>
+          <ProgressBar
+            value={count}
+            max={total}
+            color={info.color}
+            height={6}
+          />
+        </View>
       </View>
     );
   };
@@ -233,7 +293,10 @@ export default function StatsScreen() {
 
   if (!stats) {
     return (
-      <View className="flex-1 items-center justify-center" style={{ backgroundColor: colors.background }}>
+      <View
+        className="flex-1 items-center justify-center"
+        style={{ backgroundColor: colors.background }}
+      >
         <Text style={{ color: colors.text }}>Failed to load stats</Text>
       </View>
     );
@@ -287,328 +350,664 @@ export default function StatsScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <View className="p-4 space-y-6">
-          {/* Overview Cards */}
-          <View>
-            <Text
-              className="text-xl font-bold mb-4"
-              style={{ color: colors.text }}
-            >
-              Overview
-            </Text>
-            <View className="flex-row space-x-3">
-              <StatCard
-                title="Total Plants"
-                value={stats.plants.total}
-                icon="leaf"
-                color={colors.primary}
-              />
-              <StatCard
-                title="Healthy"
-                value={`${stats.plants.healthPercentage}%`}
-                subtitle={`${stats.plants.healthy} plants`}
-                icon="checkmark-circle"
-                color={colors.success}
-              />
-            </View>
-            <View className="flex-row space-x-3 mt-3">
-              <StatCard
-                title="Today's Tasks"
-                value={stats.tasks.today.total}
-                subtitle="Care activities"
-                icon="calendar"
-                color={colors.warning}
-              />
-              <StatCard
-                title="Current Streak"
-                value={stats.streak.current}
-                subtitle="days"
-                icon="flame"
-                color={colors.error}
-              />
-            </View>
-          </View>
-
-          {/* Plant Health Progress */}
-          <View
-            className="p-4 rounded-2xl"
-            style={{ backgroundColor: colors.surface }}
-          >
-            <Text
-              className="text-lg font-bold mb-3"
-              style={{ color: colors.text }}
-            >
-              Plant Health
-            </Text>
-            <View className="space-y-3">
-              <View className="flex-row items-center justify-between">
-                <Text style={{ color: colors.textSecondary }}>Health Score</Text>
-                <Text
-                  className="font-bold"
-                  style={{ color: colors.primary }}
-                >
-                  {stats.plants.healthPercentage}%
-                </Text>
-              </View>
-              <ProgressBar
-                value={stats.plants.healthy}
-                max={stats.plants.total}
-                color={colors.success}
-                height={12}
-              />
-              <View className="flex-row justify-between">
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  {stats.plants.healthy} healthy
-                </Text>
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  {stats.plants.needingCare} need care
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Today's Tasks Breakdown */}
-          <View
-            className="p-4 rounded-2xl"
-            style={{ backgroundColor: colors.surface }}
-          >
-            <Text
-              className="text-lg font-bold mb-3"
-              style={{ color: colors.text }}
-            >
-              Today's Tasks
-            </Text>
-            <View className="space-y-3">
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center">
-                  <Ionicons name="water" size={16} color={colors.primary} />
-                  <Text className="ml-2" style={{ color: colors.text }}>
-                    Watering
-                  </Text>
-                </View>
-                <Text
-                  className="font-bold"
-                  style={{ color: colors.primary }}
-                >
-                  {stats.tasks.today.watering}
-                </Text>
-              </View>
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center">
-                  <Ionicons name="nutrition" size={16} color={colors.warning} />
-                  <Text className="ml-2" style={{ color: colors.text }}>
-                    Fertilizing
-                  </Text>
-                </View>
-                <Text
-                  className="font-bold"
-                  style={{ color: colors.warning }}
-                >
-                  {stats.tasks.today.fertilizing}
-                </Text>
-              </View>
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center">
-                  <Ionicons name="cut" size={16} color={colors.success} />
-                  <Text className="ml-2" style={{ color: colors.text }}>
-                    Pruning
-                  </Text>
-                </View>
-                <Text
-                  className="font-bold"
-                  style={{ color: colors.success }}
-                >
-                  {stats.tasks.today.pruning}
-                </Text>
-              </View>
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center">
-                  <Ionicons name="swap-horizontal" size={16} color={colors.info} />
-                  <Text className="ml-2" style={{ color: colors.text }}>
-                    Repotting
-                  </Text>
-                </View>
-                <Text
-                  className="font-bold"
-                  style={{ color: colors.info }}
-                >
-                  {stats.tasks.today.repotting}
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Community Engagement */}
-          <View
-            className="p-4 rounded-2xl"
-            style={{ backgroundColor: colors.surface }}
-          >
-            <Text
-              className="text-lg font-bold mb-3"
-              style={{ color: colors.text }}
-            >
-              Community Engagement
-            </Text>
-            <View className="flex-row space-x-4">
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-2xl font-bold"
-                  style={{ color: colors.primary }}
-                >
-                  {stats.community.posts}
-                </Text>
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  Posts
-                </Text>
-              </View>
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-2xl font-bold"
-                  style={{ color: colors.success }}
-                >
-                  {stats.community.likes}
-                </Text>
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  Likes
-                </Text>
-              </View>
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-2xl font-bold"
-                  style={{ color: colors.warning }}
-                >
-                  {stats.community.comments}
-                </Text>
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  Comments
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Plant Categories */}
-          {stats.categories.length > 0 && (
+        <View className="pt-2 space-y-4">
+          {/* Plant Health Card */}
+          <View className="mx-4">
             <View
-              className="p-4 rounded-2xl"
-              style={{ backgroundColor: colors.surface }}
+              className="rounded-2xl shadow-sm border overflow-hidden"
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
             >
-              <Text
-                className="text-lg font-bold mb-3"
-                style={{ color: colors.text }}
-              >
-                Plant Categories
-              </Text>
-              {stats.categories.map((category) => (
-                <CategoryCard
-                  key={category._id}
-                  category={category._id}
-                  count={category.count}
-                  total={stats.plants.total}
-                />
-              ))}
-            </View>
-          )}
+              <View className="px-4 py-4">
+                <View className="flex-row items-center mb-4">
+                  <Ionicons name="leaf" size={18} color={colors.primary} />
+                  <Text
+                    className="text-base font-semibold ml-2"
+                    style={{ color: colors.text }}
+                  >
+                    Plant Health
+                  </Text>
+                </View>
 
-          {/* Identification Stats */}
-          <View
-            className="p-4 rounded-2xl"
-            style={{ backgroundColor: colors.surface }}
-          >
-            <Text
-              className="text-lg font-bold mb-3"
-              style={{ color: colors.text }}
-            >
-              Plant Identification
-            </Text>
-            <View className="flex-row space-x-4">
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-2xl font-bold"
-                  style={{ color: colors.primary }}
-                >
-                  {stats.identification.total}
-                </Text>
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  Total Identified
-                </Text>
-              </View>
-              <View className="flex-1 items-center">
-                <Text
-                  className="text-2xl font-bold"
-                  style={{ color: colors.success }}
-                >
-                  {stats.identification.recent}
-                </Text>
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  This Month
-                </Text>
+                <View className="flex-row space-x-4 mb-6">
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.primaryLight }}
+                    >
+                      <Ionicons name="leaf" size={24} color={colors.primary} />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.plants.total}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Total{"\n"}Plants
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.success + "20" }}
+                    >
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={24}
+                        color={colors.success}
+                      />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.plants.healthy}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Healthy{"\n"}Plants
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.warning + "20" }}
+                    >
+                      <Ionicons
+                        name="alert-circle"
+                        size={24}
+                        color={colors.warning}
+                      />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.plants.needingCare}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Need{"\n"}Care
+                    </Text>
+                  </View>
+                </View>
+
+                <View className="space-y-3">
+                  <View className="flex-row items-center justify-between">
+                    <Text style={{ color: colors.textSecondary }}>
+                      Overall Health
+                    </Text>
+                    <Text
+                      className="font-bold"
+                      style={{ color: colors.success }}
+                    >
+                      {stats.plants.healthPercentage}%
+                    </Text>
+                  </View>
+                  <ProgressBar
+                    value={stats.plants.healthy}
+                    max={stats.plants.total}
+                    color={colors.success}
+                    height={8}
+                  />
+                </View>
               </View>
             </View>
           </View>
 
-          {/* Monthly Growth Chart */}
-          {stats.monthlyGrowth.length > 0 && (
+          {/* Streak Card */}
+          <View className="mx-4 mt-4">
             <View
-              className="p-4 rounded-2xl"
-              style={{ backgroundColor: colors.surface }}
+              className="rounded-2xl shadow-sm border overflow-hidden"
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
             >
-              <Text
-                className="text-lg font-bold mb-3"
-                style={{ color: colors.text }}
-              >
-                Collection Growth
-              </Text>
-              <View className="space-y-2">
-                {stats.monthlyGrowth.map((month, index) => {
-                  const monthName = new Date(month._id.year, month._id.month - 1).toLocaleDateString('en-US', { month: 'short' });
-                  const maxCount = Math.max(...stats.monthlyGrowth.map(m => m.count));
-                  
-                  return (
-                    <View key={index} className="flex-row items-center">
+              <View className="px-4 py-4">
+                <View className="flex-row items-center mb-4">
+                  <Ionicons name="flame" size={18} color={colors.error} />
+                  <Text
+                    className="text-base font-semibold ml-2"
+                    style={{ color: colors.text }}
+                  >
+                    Activity Streak
+                  </Text>
+                </View>
+
+                <View className="flex-row space-x-4">
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.error + "20" }}
+                    >
+                      <Ionicons name="flame" size={24} color={colors.error} />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.streak.current}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Current{"\n"}Streak
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.primary + "20" }}
+                    >
+                      <Ionicons
+                        name="trophy"
+                        size={24}
+                        color={colors.primary}
+                      />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.streak.longest}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Longest{"\n"}Streak
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Today's Tasks Card */}
+          <View className="mx-4 mt-4">
+            <View
+              className="rounded-2xl shadow-sm border overflow-hidden"
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
+            >
+              <View className="px-4 py-4">
+                <View className="flex-row items-center mb-4">
+                  <Ionicons name="calendar" size={18} color={colors.primary} />
+                  <Text
+                    className="text-base font-semibold ml-2"
+                    style={{ color: colors.text }}
+                  >
+                    Today's Tasks
+                  </Text>
+                </View>
+
+                <View className="flex-row space-x-4 mb-6">
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.primary + "20" }}
+                    >
+                      <Ionicons name="water" size={24} color={colors.primary} />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.tasks.today.watering}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Watering{"\n"}Tasks
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.warning + "20" }}
+                    >
+                      <Ionicons
+                        name="nutrition"
+                        size={24}
+                        color={colors.warning}
+                      />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.tasks.today.fertilizing}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Fertilizing{"\n"}Tasks
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.success + "20" }}
+                    >
+                      <Ionicons name="cut" size={24} color={colors.success} />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.tasks.today.pruning}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Pruning{"\n"}Tasks
+                    </Text>
+                  </View>
+                </View>
+
+                <View
+                  className="flex-row items-center p-3 rounded-xl"
+                  style={{ backgroundColor: colors.surfaceSecondary }}
+                >
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                    style={{ backgroundColor: colors.info + "20" }}
+                  >
+                    <Ionicons
+                      name="swap-horizontal"
+                      size={20}
+                      color={colors.info}
+                    />
+                  </View>
+                  <View className="flex-1">
+                    <Text
+                      className="text-base font-medium"
+                      style={{ color: colors.text }}
+                    >
+                      Repotting Tasks
+                    </Text>
+                    <Text
+                      className="text-sm"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      {stats.tasks.today.repotting} plants need repotting
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Activity Card */}
+          <View className="mx-4 mt-4">
+            <View
+              className="rounded-2xl shadow-sm border overflow-hidden"
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
+            >
+              <View className="px-4 py-4">
+                <View className="flex-row items-center mb-4">
+                  <Ionicons name="people" size={18} color={colors.primary} />
+                  <Text
+                    className="text-base font-semibold ml-2"
+                    style={{ color: colors.text }}
+                  >
+                    Your Activity
+                  </Text>
+                </View>
+
+                <View className="flex-row space-x-4 mb-6">
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.primary + "20" }}
+                    >
+                      <Ionicons
+                        name="chatbubbles"
+                        size={24}
+                        color={colors.primary}
+                      />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.community.posts}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Posts{"\n"}Created
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.success + "20" }}
+                    >
+                      <Ionicons name="heart" size={24} color={colors.success} />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.community.likes}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Likes{"\n"}Received
+                    </Text>
+                  </View>
+
+                  <View className="flex-1 items-center">
+                    <View
+                      className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.warning + "20" }}
+                    >
+                      <Ionicons
+                        name="chatbox"
+                        size={24}
+                        color={colors.warning}
+                      />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats.community.comments}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Comments{"\n"}Made
+                    </Text>
+                  </View>
+                </View>
+
+                <View className="space-y-3">
+                  <View
+                    className="flex-row items-center p-3 rounded-xl"
+                    style={{ backgroundColor: colors.surfaceSecondary }}
+                  >
+                    <View
+                      className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                      style={{ backgroundColor: colors.primary + "20" }}
+                    >
+                      <Ionicons name="scan" size={20} color={colors.primary} />
+                    </View>
+                    <View className="flex-1">
                       <Text
-                        className="w-12 text-sm"
+                        className="text-base font-medium"
+                        style={{ color: colors.text }}
+                      >
+                        Plant Identification
+                      </Text>
+                      <Text
+                        className="text-sm"
                         style={{ color: colors.textSecondary }}
                       >
-                        {monthName}
+                        {stats.identification.total} plants identified (
+                        {stats.identification.recent} this month)
                       </Text>
-                      <View className="flex-1 mx-3">
-                        <ProgressBar
-                          value={month.count}
-                          max={maxCount}
+                    </View>
+                  </View>
+
+                  <View
+                    className="flex-row items-center p-3 rounded-xl"
+                    style={{ backgroundColor: colors.surfaceSecondary }}
+                  >
+                    <View
+                      className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                      style={{ backgroundColor: colors.success + "20" }}
+                    >
+                      <Ionicons
+                        name="calendar"
+                        size={20}
+                        color={colors.success}
+                      />
+                    </View>
+                    <View className="flex-1">
+                      <Text
+                        className="text-base font-medium"
+                        style={{ color: colors.text }}
+                      >
+                        Events Attended
+                      </Text>
+                      <Text
+                        className="text-sm"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        {stats.community.eventsAttended} community events joined
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+
+          {/* Plant Categories Card */}
+          {stats.categories.length > 0 && (
+            <View className="mx-4 mt-4">
+              <View
+                className="rounded-2xl shadow-sm border overflow-hidden"
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+              >
+                <View className="px-4 py-4">
+                  <View className="flex-row items-center mb-4">
+                    <Ionicons name="grid" size={18} color={colors.primary} />
+                    <Text
+                      className="text-base font-semibold ml-2"
+                      style={{ color: colors.text }}
+                    >
+                      Plant Categories
+                    </Text>
+                  </View>
+
+                  {/* Summary Section */}
+                  <View className="flex-row space-x-4 mb-6">
+                    <View className="flex-1 items-center">
+                      <View
+                        className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                        style={{ backgroundColor: colors.primary + "20" }}
+                      >
+                        <Ionicons
+                          name="home"
+                          size={24}
                           color={colors.primary}
-                          height={8}
                         />
                       </View>
                       <Text
-                        className="text-sm font-bold"
+                        className="text-xl font-bold mb-1"
                         style={{ color: colors.text }}
                       >
-                        {month.count}
+                        {stats.categories.find((c) => c._id === "Indoor")
+                          ?.count || 0}
+                      </Text>
+                      <Text
+                        className="text-xs text-center"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        Indoor{"\n"}Plants
                       </Text>
                     </View>
-                  );
-                })}
+
+                    <View className="flex-1 items-center">
+                      <View
+                        className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                        style={{ backgroundColor: colors.success + "20" }}
+                      >
+                        <Ionicons
+                          name="sunny"
+                          size={24}
+                          color={colors.success}
+                        />
+                      </View>
+                      <Text
+                        className="text-xl font-bold mb-1"
+                        style={{ color: colors.text }}
+                      >
+                        {stats.categories.find((c) => c._id === "Outdoor")
+                          ?.count || 0}
+                      </Text>
+                      <Text
+                        className="text-xs text-center"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        Outdoor{"\n"}Plants
+                      </Text>
+                    </View>
+
+                    <View className="flex-1 items-center">
+                      <View
+                        className="w-12 h-12 rounded-full items-center justify-center mb-2"
+                        style={{ backgroundColor: colors.warning + "20" }}
+                      >
+                        <Ionicons
+                          name="water"
+                          size={24}
+                          color={colors.warning}
+                        />
+                      </View>
+                      <Text
+                        className="text-xl font-bold mb-1"
+                        style={{ color: colors.text }}
+                      >
+                        {stats.categories.find((c) => c._id === "Succulent")
+                          ?.count || 0}
+                      </Text>
+                      <Text
+                        className="text-xs text-center"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        Succulent{"\n"}Plants
+                      </Text>
+                    </View>
+                  </View>
+
+                  <Text
+                    className="text-sm font-medium mb-4"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Detailed Breakdown
+                  </Text>
+
+                  <View className="space-y-3">
+                    {stats.categories.map((category) => (
+                      <CategoryCard
+                        key={category._id}
+                        category={category._id}
+                        count={category.count}
+                        total={stats.plants.total}
+                      />
+                    ))}
+                  </View>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {/* Monthly Growth Card */}
+          {stats.monthlyGrowth.length > 0 && (
+            <View className="mx-4 mt-4 mb-6">
+              <View
+                className="rounded-2xl shadow-sm border overflow-hidden"
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+              >
+                <View className="px-4 py-4">
+                  <View className="flex-row items-center mb-4">
+                    <Ionicons
+                      name="trending-up"
+                      size={18}
+                      color={colors.primary}
+                    />
+                    <Text
+                      className="text-base font-semibold ml-2"
+                      style={{ color: colors.text }}
+                    >
+                      Collection Growth
+                    </Text>
+                  </View>
+
+                  <View className="space-y-3">
+                    {stats.monthlyGrowth.map((month, index) => {
+                      const monthName = new Date(
+                        month._id.year,
+                        month._id.month - 1
+                      ).toLocaleDateString("en-US", {
+                        month: "short",
+                        year: "numeric",
+                      });
+                      const maxCount = Math.max(
+                        ...stats.monthlyGrowth.map((m) => m.count)
+                      );
+
+                      return (
+                        <View
+                          key={index}
+                          className="p-3 rounded-xl"
+                          style={{ backgroundColor: colors.surfaceSecondary }}
+                        >
+                          <View className="flex-row items-center justify-between mb-2">
+                            <Text
+                              className="text-sm font-medium"
+                              style={{ color: colors.text }}
+                            >
+                              {monthName}
+                            </Text>
+                            <Text
+                              className="text-sm font-bold"
+                              style={{ color: colors.primary }}
+                            >
+                              {month.count} plants
+                            </Text>
+                          </View>
+                          <ProgressBar
+                            value={month.count}
+                            max={maxCount}
+                            color={colors.primary}
+                            height={6}
+                          />
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
               </View>
             </View>
           )}
@@ -616,4 +1015,4 @@ export default function StatsScreen() {
       </ScrollView>
     </View>
   );
-} 
+}

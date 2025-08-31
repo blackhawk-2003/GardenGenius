@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const getServerUrl = () => {
   // For development, try different IPs based on environment
   // In production, this would be your actual server URL
-  return "http://10.202.212.128:3000/api"; // Android emulator default
+  return "http://10.184.223.128:3000/api"; // Android emulator default
 };
 
 // Use the correct localhost URL for React Native development
@@ -50,11 +50,34 @@ class ApiService {
   }
 
   // Make API request with authentication
-  async request(method, endpoint, body = null) {
+  async request(method, endpoint, body = null, retryCount = 0) {
+    const maxRetries = 3;
     const token = await this.getToken();
     const url = `${this.baseURL}${endpoint}`;
 
-    console.log(`API: request - ${method} ${url}`, { body, hasToken: !!token });
+    console.log(`API: request - ${method} ${url}`, {
+      body,
+      hasToken: !!token,
+      retryCount,
+    });
+
+    // If no token and endpoint requires auth, wait briefly and retry
+    if (!token && endpoint !== "/auth/login" && endpoint !== "/auth/register") {
+      if (retryCount < maxRetries) {
+        console.log(
+          `API: No token found, waiting and retrying... (attempt ${
+            retryCount + 1
+          })`
+        );
+        await new Promise((resolve) =>
+          setTimeout(resolve, 500 * Math.pow(2, retryCount))
+        ); // Exponential backoff
+        return this.request(method, endpoint, body, retryCount + 1);
+      } else {
+        console.error("API: Max retries reached waiting for token");
+        throw new Error("Authentication required");
+      }
+    }
 
     const config = {
       method,
@@ -78,6 +101,13 @@ class ApiService {
       console.log(`API: response data - ${method} ${url}`, data);
 
       if (!response.ok) {
+        // If unauthorized and not already retrying, try to get a new token
+        if (response.status === 401 && retryCount < maxRetries) {
+          console.log("API: Unauthorized, retrying with new token...");
+          await new Promise((resolve) => setTimeout(resolve, 500)); // Wait a bit
+          return this.request(method, endpoint, body, retryCount + 1);
+        }
+
         console.error(`API: request failed - ${method} ${url}`, {
           status: response.status,
           data,
@@ -88,6 +118,18 @@ class ApiService {
       return data;
     } catch (error) {
       console.error(`API: request error - ${method} ${url}`, error);
+
+      // If network error and not already at max retries, retry
+      if (error.message.includes("Network") && retryCount < maxRetries) {
+        console.log(
+          `API: Network error, retrying... (attempt ${retryCount + 1})`
+        );
+        await new Promise((resolve) =>
+          setTimeout(resolve, 500 * Math.pow(2, retryCount))
+        ); // Exponential backoff
+        return this.request(method, endpoint, body, retryCount + 1);
+      }
+
       throw error;
     }
   }
@@ -485,7 +527,7 @@ class ApiService {
       const timestamp = Date.now();
       const response = await this.request(
         "GET",
-        `/tasks/today?_t=${timestamp}`
+        `/plants/tasks/today?_t=${timestamp}`
       );
       return response;
     } catch (error) {

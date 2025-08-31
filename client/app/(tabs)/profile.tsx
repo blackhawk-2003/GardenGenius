@@ -87,14 +87,13 @@ export default function ProfileScreen() {
       {
         text: "Logout",
         style: "destructive",
-        onPress: async () => {
-          try {
-            await logout();
-            router.replace("/auth/login");
-          } catch (error) {
-            console.error("Error logging out:", error);
-            Alert.alert("Error", "Failed to logout. Please try again.");
-          }
+        onPress: () => {
+          logout()
+            .then(() => router.replace("/auth/login"))
+            .catch((error) => {
+              console.error("Error logging out:", error);
+              Alert.alert("Error", "Failed to logout. Please try again.");
+            });
         },
       },
     ]);
@@ -175,274 +174,498 @@ export default function ProfileScreen() {
       </View>
 
       <ScrollView className="flex-1">
-        {/* Profile Info */}
-        <View
-          className="p-6 border-b"
-          style={{
-            backgroundColor: colors.surface,
-            borderBottomColor: colors.border,
-          }}
-        >
-          <View className="items-center">
-            <View
-              className="w-24 h-24 rounded-full items-center justify-center mb-4 overflow-hidden"
-              style={{ backgroundColor: colors.primary }}
-            >
-              {user?.avatar ? (
-                <Image
-                  source={{ uri: user.avatar }}
-                  className="w-full h-full"
-                  resizeMode="cover"
-                />
-              ) : (
-                <Text className="text-white font-bold text-3xl">
-                  {user?.name?.charAt(0).toUpperCase() || "U"}
-                </Text>
-              )}
-            </View>
-            <Text className="text-2xl font-bold" style={{ color: colors.text }}>
-              {user?.name}
-            </Text>
-            <Text style={{ color: colors.textSecondary }}>{user?.email}</Text>
-
-            {user?.bio && (
-              <Text
-                className="text-center mt-2 px-4"
-                style={{ color: colors.textSecondary }}
-              >
-                {user.bio}
-              </Text>
-            )}
-
-            <TouchableOpacity
-              className="px-6 py-2 rounded-lg mt-4"
-              style={{ backgroundColor: colors.primary }}
-              onPress={handleEditProfile}
-            >
-              <Text className="text-white font-semibold">Edit Profile</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Stats */}
-        <View
-          className="p-4 border-b"
-          style={{
-            backgroundColor: colors.surface,
-            borderBottomColor: colors.border,
-          }}
-        >
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-lg font-bold" style={{ color: colors.text }}>
-              Your Stats
-            </Text>
-            <TouchableOpacity onPress={handleViewStats}>
-              <Text className="font-semibold" style={{ color: colors.primary }}>
-                View All
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          <View className="flex-row space-x-4">
-            <View
-              className="flex-1 p-4 rounded-lg items-center"
-              style={{ backgroundColor: colors.primaryLight }}
-            >
-              <Ionicons name="leaf" size={24} color={colors.primary} />
-              <Text
-                className="text-2xl font-bold mt-1"
-                style={{ color: colors.text }}
-              >
-                {stats?.totalPlants || 0}
-              </Text>
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                Total Plants
-              </Text>
-            </View>
-
-            <View
-              className="flex-1 p-4 rounded-lg items-center"
-              style={{ backgroundColor: colors.surfaceSecondary }}
-            >
-              <Ionicons
-                name="checkmark-circle"
-                size={24}
-                color={colors.success}
-              />
-              <Text
-                className="text-2xl font-bold mt-1"
-                style={{ color: colors.text }}
-              >
-                {stats?.healthyPlants || 0}
-              </Text>
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                Healthy
-              </Text>
-            </View>
-
-            <View
-              className="flex-1 p-4 rounded-lg items-center"
-              style={{ backgroundColor: colors.surfaceSecondary }}
-            >
-              <Ionicons name="water" size={24} color={colors.warning} />
-              <Text
-                className="text-2xl font-bold mt-1"
-                style={{ color: colors.text }}
-              >
-                {stats?.plantsWatered || 0}
-              </Text>
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                Watered
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Settings */}
-        <View className="mt-4" style={{ backgroundColor: colors.surface }}>
-          <Text
-            className="text-lg font-bold p-4 border-b"
+        {/* Profile Info Card */}
+        <View className="mx-6 mt-4">
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
             style={{
-              color: colors.text,
-              borderBottomColor: colors.border,
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
             }}
           >
-            Settings
-          </Text>
+            <View className="px-4 py-4">
+              <View className="items-center">
+                <View
+                  className="w-24 h-24 rounded-full items-center justify-center mb-4 overflow-hidden"
+                  style={{
+                    backgroundColor: colors.primary,
+                    shadowColor: colors.primary,
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 4,
+                    elevation: 4,
+                  }}
+                >
+                  {user?.avatar ? (
+                    <Image
+                      source={{ uri: user.avatar }}
+                      className="w-full h-full"
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Text className="text-white font-bold text-3xl">
+                      {user?.name?.charAt(0).toUpperCase() || "U"}
+                    </Text>
+                  )}
+                </View>
+                <Text
+                  className="text-2xl font-bold"
+                  style={{ color: colors.text }}
+                >
+                  {user?.name}
+                </Text>
+                <Text
+                  className="text-base mt-1"
+                  style={{ color: colors.textSecondary }}
+                >
+                  {user?.email}
+                </Text>
 
-          <View className="p-4">
-            <View
-              className="flex-row items-center justify-between py-3 border-b"
-              style={{ borderBottomColor: colors.borderLight }}
-            >
-              <View className="flex-row items-center">
+                {user?.bio && (
+                  <Text
+                    className="text-center mt-3 px-4 text-base"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    {user.bio}
+                  </Text>
+                )}
+
+                <TouchableOpacity
+                  className="px-6 py-3 rounded-xl mt-4 w-full"
+                  style={{
+                    backgroundColor: colors.primary,
+                    shadowColor: colors.primary,
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 4,
+                    elevation: 4,
+                  }}
+                  onPress={handleEditProfile}
+                >
+                  <View className="flex-row items-center justify-center">
+                    <Ionicons name="create" size={18} color="white" />
+                    <Text className="text-white font-semibold ml-2">
+                      Edit Profile
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Stats Card */}
+        <View className="mx-6 mt-4">
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <View className="flex-row items-center justify-between mb-4">
+                <View className="flex-row items-center">
+                  <Ionicons
+                    name="stats-chart"
+                    size={18}
+                    color={colors.primary}
+                  />
+                  <Text
+                    className="text-base font-semibold ml-2"
+                    style={{ color: colors.text }}
+                  >
+                    Your Stats
+                  </Text>
+                </View>
+                <TouchableOpacity
+                  className="flex-row items-center"
+                  onPress={handleViewStats}
+                >
+                  <Text
+                    className="font-semibold mr-1"
+                    style={{ color: colors.primary }}
+                  >
+                    View All
+                  </Text>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={16}
+                    color={colors.primary}
+                  />
+                </TouchableOpacity>
+              </View>
+
+              <View className="flex-row space-x-4">
+                <View
+                  className="flex-1 py-3 px-2 rounded-xl items-center"
+                  style={{
+                    backgroundColor: colors.primaryLight + "20",
+                    borderWidth: 1,
+                    borderColor: colors.primaryLight,
+                  }}
+                >
+                  <View className="items-center">
+                    <View
+                      className="w-10 h-10 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.primaryLight }}
+                    >
+                      <Ionicons name="leaf" size={20} color={colors.primary} />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats?.totalPlants || 0}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Total{"\n"}Plants
+                    </Text>
+                  </View>
+                </View>
+
+                <View
+                  className="flex-1 py-3 px-2 rounded-xl items-center"
+                  style={{
+                    backgroundColor: colors.success + "10",
+                    borderWidth: 1,
+                    borderColor: colors.success + "40",
+                  }}
+                >
+                  <View className="items-center">
+                    <View
+                      className="w-10 h-10 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.success + "20" }}
+                    >
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={20}
+                        color={colors.success}
+                      />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats?.healthyPlants || 0}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Healthy
+                    </Text>
+                  </View>
+                </View>
+
+                <View
+                  className="flex-1 py-3 px-2 rounded-xl items-center"
+                  style={{
+                    backgroundColor: colors.warning + "10",
+                    borderWidth: 1,
+                    borderColor: colors.warning + "40",
+                  }}
+                >
+                  <View className="items-center">
+                    <View
+                      className="w-10 h-10 rounded-full items-center justify-center mb-2"
+                      style={{ backgroundColor: colors.warning + "20" }}
+                    >
+                      <Ionicons name="water" size={20} color={colors.warning} />
+                    </View>
+                    <Text
+                      className="text-xl font-bold mb-1"
+                      style={{ color: colors.text }}
+                    >
+                      {stats?.plantsWatered || 0}
+                    </Text>
+                    <Text
+                      className="text-xs text-center"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Watered
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Settings Card */}
+        <View className="mx-6 mt-4">
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-6">
+              <View className="flex-row items-center mb-4">
+                <Ionicons name="settings" size={18} color={colors.primary} />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Settings
+                </Text>
+              </View>
+
+              <View className="space-y-6">
+                <View
+                  className="flex-row items-center justify-between py-5 px-4 rounded-xl"
+                  style={{ backgroundColor: colors.surfaceSecondary }}
+                >
+                  <View className="flex-row items-center">
+                    <View
+                      className="w-10 h-10 rounded-full items-center justify-center"
+                      style={{ backgroundColor: colors.primary + "20" }}
+                    >
+                      <Ionicons
+                        name="notifications"
+                        size={20}
+                        color={colors.primary}
+                      />
+                    </View>
+                    <View className="ml-3">
+                      <Text
+                        className="text-base font-medium"
+                        style={{ color: colors.text }}
+                      >
+                        Push Notifications
+                      </Text>
+                      <Text
+                        className="text-sm"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        Get alerts for plant care
+                      </Text>
+                    </View>
+                  </View>
+                  <Switch
+                    value={notifications}
+                    onValueChange={setNotifications}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor="#ffffff"
+                  />
+                </View>
+
+                <View
+                  className="flex-row items-center justify-between py-5 px-4 rounded-xl"
+                  style={{ backgroundColor: colors.surfaceSecondary }}
+                >
+                  <View className="flex-row items-center">
+                    <View
+                      className="w-10 h-10 rounded-full items-center justify-center"
+                      style={{ backgroundColor: colors.primary + "20" }}
+                    >
+                      <Ionicons name="moon" size={20} color={colors.primary} />
+                    </View>
+                    <View className="ml-3">
+                      <Text
+                        className="text-base font-medium"
+                        style={{ color: colors.text }}
+                      >
+                        Dark Mode
+                      </Text>
+                      <Text
+                        className="text-sm"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        Toggle dark theme
+                      </Text>
+                    </View>
+                  </View>
+                  <Switch
+                    value={isDarkMode}
+                    onValueChange={toggleTheme}
+                    trackColor={{ false: colors.border, true: colors.primary }}
+                    thumbColor="#ffffff"
+                  />
+                </View>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Support & Info Card */}
+        <View className="mx-6 mt-4">
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-6">
+              <View className="flex-row items-center mb-4">
+                <Ionicons name="help-circle" size={18} color={colors.primary} />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Support & Info
+                </Text>
+              </View>
+
+              <View className="space-y-6">
+                <TouchableOpacity
+                  className="flex-row items-center py-5 px-4 rounded-xl"
+                  style={{ backgroundColor: colors.surfaceSecondary }}
+                  onPress={handleContactSupport}
+                >
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center"
+                    style={{ backgroundColor: colors.primary + "20" }}
+                  >
+                    <Ionicons name="mail" size={20} color={colors.primary} />
+                  </View>
+                  <View className="flex-1 ml-3">
+                    <Text
+                      className="text-base font-medium"
+                      style={{ color: colors.text }}
+                    >
+                      Contact Support
+                    </Text>
+                    <Text
+                      className="text-sm"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Get help with your account
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={20}
+                    color={colors.textSecondary}
+                  />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  className="flex-row items-center py-5 px-4 rounded-xl"
+                  style={{ backgroundColor: colors.surfaceSecondary }}
+                  onPress={handleAbout}
+                >
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center"
+                    style={{ backgroundColor: colors.primary + "20" }}
+                  >
+                    <Ionicons
+                      name="information-circle"
+                      size={20}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <View className="flex-1 ml-3">
+                    <Text
+                      className="text-base font-medium"
+                      style={{ color: colors.text }}
+                    >
+                      About
+                    </Text>
+                    <Text
+                      className="text-sm"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Learn about GardenGenius
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={20}
+                    color={colors.textSecondary}
+                  />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  className="flex-row items-center py-5 px-4 rounded-xl"
+                  style={{ backgroundColor: colors.surfaceSecondary }}
+                  onPress={() => {
+                    router.push("/privacy-policy");
+                  }}
+                >
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center"
+                    style={{ backgroundColor: colors.primary + "20" }}
+                  >
+                    <Ionicons
+                      name="shield-checkmark"
+                      size={20}
+                      color={colors.primary}
+                    />
+                  </View>
+                  <View className="flex-1 ml-3">
+                    <Text
+                      className="text-base font-medium"
+                      style={{ color: colors.text }}
+                    >
+                      Privacy Policy
+                    </Text>
+                    <Text
+                      className="text-sm"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      View our privacy policy
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={20}
+                    color={colors.textSecondary}
+                  />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        {/* Logout Card */}
+        <View className="mx-6 mt-4 mb-8">
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <TouchableOpacity
+                className="flex-row items-center p-4 rounded-xl"
+                style={{ backgroundColor: colors.error + "10" }}
+                onPress={handleLogout}
+              >
+                <View
+                  className="w-10 h-10 rounded-full items-center justify-center"
+                  style={{ backgroundColor: colors.error + "20" }}
+                >
+                  <Ionicons name="log-out" size={20} color={colors.error} />
+                </View>
+                <View className="flex-1 ml-3">
+                  <Text
+                    className="text-base font-medium"
+                    style={{ color: colors.error }}
+                  >
+                    Logout
+                  </Text>
+                  <Text
+                    className="text-sm"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Sign out of your account
+                  </Text>
+                </View>
                 <Ionicons
-                  name="notifications"
+                  name="chevron-forward"
                   size={20}
-                  color={colors.textSecondary}
+                  color={colors.error}
                 />
-                <Text className="ml-3" style={{ color: colors.text }}>
-                  Push Notifications
-                </Text>
-              </View>
-              <Switch
-                value={notifications}
-                onValueChange={setNotifications}
-                trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor="#ffffff"
-              />
-            </View>
-
-            <View
-              className="flex-row items-center justify-between py-3 border-b"
-              style={{ borderBottomColor: colors.borderLight }}
-            >
-              <View className="flex-row items-center">
-                <Ionicons name="moon" size={20} color={colors.textSecondary} />
-                <Text className="ml-3" style={{ color: colors.text }}>
-                  Dark Mode
-                </Text>
-              </View>
-              <Switch
-                value={isDarkMode}
-                onValueChange={toggleTheme}
-                trackColor={{ false: colors.border, true: colors.primary }}
-                thumbColor="#ffffff"
-              />
+              </TouchableOpacity>
             </View>
           </View>
-        </View>
-
-        {/* Support & Info */}
-        <View className="mt-4" style={{ backgroundColor: colors.surface }}>
-          <Text
-            className="text-lg font-bold p-4 border-b"
-            style={{
-              color: colors.text,
-              borderBottomColor: colors.border,
-            }}
-          >
-            Support & Info
-          </Text>
-
-          <View className="p-4">
-            <TouchableOpacity
-              className="flex-row items-center py-3 border-b"
-              style={{ borderBottomColor: colors.borderLight }}
-              onPress={handleContactSupport}
-            >
-              <Ionicons
-                name="help-circle"
-                size={20}
-                color={colors.textSecondary}
-              />
-              <Text className="ml-3" style={{ color: colors.text }}>
-                Contact Support
-              </Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.textSecondary}
-                className="ml-auto"
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className="flex-row items-center py-3 border-b"
-              style={{ borderBottomColor: colors.borderLight }}
-              onPress={handleAbout}
-            >
-              <Ionicons
-                name="information-circle"
-                size={20}
-                color={colors.textSecondary}
-              />
-              <Text className="ml-3" style={{ color: colors.text }}>
-                About
-              </Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.textSecondary}
-                className="ml-auto"
-              />
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              className="flex-row items-center py-3"
-              onPress={() => {
-                router.push("/privacy-policy");
-              }}
-            >
-              <Ionicons
-                name="shield-checkmark"
-                size={20}
-                color={colors.textSecondary}
-              />
-              <Text className="ml-3" style={{ color: colors.text }}>
-                Privacy Policy
-              </Text>
-              <Ionicons
-                name="chevron-forward"
-                size={16}
-                color={colors.textSecondary}
-                className="ml-auto"
-              />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Logout */}
-        <View className="p-4">
-          <TouchableOpacity
-            className="p-4 rounded-lg"
-            style={{ backgroundColor: colors.error }}
-            onPress={handleLogout}
-          >
-            <Text className="text-white text-center font-semibold text-lg">
-              Logout
-            </Text>
-          </TouchableOpacity>
         </View>
       </ScrollView>
 

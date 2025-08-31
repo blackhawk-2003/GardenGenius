@@ -13,11 +13,21 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import api from "../services/api";
+import { useThemeStore } from "../stores/themeStore";
+import { useAuthStore } from "../stores/authStore";
 
 interface PlantFormData {
   name: string;
   species: string;
   location: string;
+  category:
+    | "Indoor"
+    | "Outdoor"
+    | "Succulent"
+    | "Herb"
+    | "Flower"
+    | "Tree"
+    | "Other";
   wateringFrequency: string;
   fertilizingFrequency: string;
   notes: string;
@@ -30,6 +40,7 @@ interface ValidationErrors {
   location?: string;
   wateringFrequency?: string;
   fertilizingFrequency?: string;
+  notes?: string;
 }
 
 interface AddPlantModalProps {
@@ -43,12 +54,15 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
   onClose,
   onPlantAdded,
 }) => {
+  const { colors } = useThemeStore();
+  const { user } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [imageLoading, setImageLoading] = useState(false);
   const [formData, setFormData] = useState<PlantFormData>({
     name: "",
     species: "",
     location: "",
+    category: "Indoor",
     wateringFrequency: "7",
     fertilizingFrequency: "30",
     notes: "",
@@ -236,10 +250,12 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
         name: formData.name.trim(),
         species: formData.species.trim(),
         location: formData.location.trim(),
+        category: formData.category,
         wateringFrequency: parseInt(formData.wateringFrequency),
         fertilizingFrequency: parseInt(formData.fertilizingFrequency),
         notes: formData.notes.trim(),
         imageUrl: formData.imageUrl,
+        userId: user?._id,
       };
 
       const response = await api.createPlant(plantData);
@@ -274,6 +290,7 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
       name: "",
       species: "",
       location: "",
+      category: "Indoor",
       wateringFrequency: "7",
       fertilizingFrequency: "30",
       notes: "",
@@ -324,357 +341,612 @@ export const AddPlantModal: React.FC<AddPlantModalProps> = ({
       presentationStyle="pageSheet"
       onRequestClose={handleClose}
     >
-      <View className="flex-1 bg-white">
-        {/* Header */}
-        <View className="bg-white p-4 border-b border-gray-200 flex-row items-center justify-between">
-          <TouchableOpacity onPress={handleClose} className="p-2">
-            <Ionicons name="close" size={24} color="#6b7280" />
-          </TouchableOpacity>
-          <Text className="text-xl font-bold text-gray-800">Add New Plant</Text>
-          <TouchableOpacity
-            onPress={handleAddPlant}
-            disabled={loading}
-            className={`px-4 py-2 rounded-lg ${
-              loading ? "bg-gray-300" : "bg-green-600"
-            }`}
-          >
-            {loading ? (
-              <ActivityIndicator color="white" size="small" />
-            ) : (
-              <Text className="text-white font-semibold">Save</Text>
-            )}
-          </TouchableOpacity>
-        </View>
-
-        <ScrollView className="flex-1 p-6 space-y-6">
-          {/* Plant Image */}
-          <View>
-            <Text className="text-sm font-semibold text-gray-700 mb-3">
-              Plant Photo
-            </Text>
-            <View className="space-y-3">
-              {formData.imageUrl ? (
-                <View className="relative">
-                  <Image
-                    source={{ uri: formData.imageUrl }}
-                    className="w-full h-48 rounded-xl"
-                    resizeMode="cover"
-                  />
-                  <TouchableOpacity
-                    onPress={() => setFormData({ ...formData, imageUrl: "" })}
-                    className="absolute top-2 right-2 bg-red-500 rounded-full p-2"
+      <View className="flex-1" style={{ backgroundColor: colors.background }}>
+        {/* Header with proper status bar handling */}
+        <View
+          style={{
+            backgroundColor: colors.surface,
+            borderBottomColor: colors.border,
+            paddingTop: 50,
+          }}
+          className="border-b"
+        >
+          <View className="px-4 py-3">
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-center flex-1">
+                <TouchableOpacity
+                  onPress={handleClose}
+                  className="p-2 rounded-full mr-3"
+                  style={{ backgroundColor: colors.surfaceSecondary }}
+                >
+                  <Ionicons name="close" size={20} color={colors.text} />
+                </TouchableOpacity>
+                <View className="flex-1">
+                  <Text
+                    className="text-base font-semibold"
+                    style={{ color: colors.text }}
                   >
-                    <Ionicons name="close" size={16} color="white" />
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <View className="border-2 border-dashed border-gray-300 rounded-xl p-8 items-center">
-                  <Ionicons name="camera" size={48} color="#9ca3af" />
-                  <Text className="text-gray-500 mt-2 text-center">
-                    Add a photo of your plant
+                    Add New Plant
+                  </Text>
+                  <Text
+                    className="text-xs mt-0.5"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Enter your plant's details
                   </Text>
                 </View>
-              )}
-
-              <View className="flex-row space-x-3">
-                <TouchableOpacity
-                  onPress={pickImage}
-                  disabled={imageLoading}
-                  className="flex-1 bg-blue-500 p-3 rounded-lg items-center"
-                >
-                  {imageLoading ? (
-                    <ActivityIndicator color="white" size="small" />
-                  ) : (
-                    <>
-                      <Ionicons name="images" size={20} color="white" />
-                      <Text className="text-white font-semibold mt-1">
-                        Gallery
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={takePhoto}
-                  disabled={imageLoading}
-                  className="flex-1 bg-green-500 p-3 rounded-lg items-center"
-                >
-                  {imageLoading ? (
-                    <ActivityIndicator color="white" size="small" />
-                  ) : (
-                    <>
-                      <Ionicons name="camera" size={20} color="white" />
-                      <Text className="text-white font-semibold mt-1">
-                        Camera
-                      </Text>
-                    </>
-                  )}
-                </TouchableOpacity>
               </View>
-            </View>
-          </View>
-
-          {/* Plant Name */}
-          <View>
-            <Text className="text-sm font-semibold text-gray-700 mb-3">
-              Plant Name *
-            </Text>
-            <View
-              className={`bg-white p-4 rounded-xl border-2 shadow-sm ${
-                isFocused.name
-                  ? "border-green-500 bg-green-50"
-                  : errors.name
-                  ? "border-red-500 bg-red-50"
-                  : "border-gray-200"
-              }`}
-            >
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="leaf-outline"
-                  size={20}
-                  color={isFocused.name ? "#22c55e" : "#6b7280"}
-                  style={{ marginRight: 12 }}
-                />
-                <TextInput
-                  className="flex-1 text-gray-800 text-lg"
-                  value={formData.name}
-                  onChangeText={(value) => handleInputChange("name", value)}
-                  placeholder="Enter plant name"
-                  placeholderTextColor="#9ca3af"
-                  onFocus={() => handleInputFocus("name")}
-                  onBlur={() => handleInputBlur("name")}
-                />
-              </View>
-            </View>
-            {errors.name && (
-              <Text className="text-red-500 text-sm mt-2 ml-1">
-                {errors.name}
-              </Text>
-            )}
-          </View>
-
-          {/* Species */}
-          <View>
-            <Text className="text-sm font-semibold text-gray-700 mb-3">
-              Species *
-            </Text>
-            <View
-              className={`bg-white p-4 rounded-xl border-2 shadow-sm ${
-                isFocused.species
-                  ? "border-green-500 bg-green-50"
-                  : errors.species
-                  ? "border-red-500 bg-red-50"
-                  : "border-gray-200"
-              }`}
-            >
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="flower-outline"
-                  size={20}
-                  color={isFocused.species ? "#22c55e" : "#6b7280"}
-                  style={{ marginRight: 12 }}
-                />
-                <TextInput
-                  className="flex-1 text-gray-800 text-lg"
-                  value={formData.species}
-                  onChangeText={(value) => handleInputChange("species", value)}
-                  placeholder="Enter species (e.g., Monstera deliciosa)"
-                  placeholderTextColor="#9ca3af"
-                  onFocus={() => handleInputFocus("species")}
-                  onBlur={() => handleInputBlur("species")}
-                />
-              </View>
-            </View>
-            {errors.species && (
-              <Text className="text-red-500 text-sm mt-2 ml-1">
-                {errors.species}
-              </Text>
-            )}
-          </View>
-
-          {/* Location */}
-          <View>
-            <Text className="text-sm font-semibold text-gray-700 mb-3">
-              Location *
-            </Text>
-            <View
-              className={`bg-white p-4 rounded-xl border-2 shadow-sm ${
-                isFocused.location
-                  ? "border-green-500 bg-green-50"
-                  : errors.location
-                  ? "border-red-500 bg-red-50"
-                  : "border-gray-200"
-              }`}
-            >
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="location-outline"
-                  size={20}
-                  color={isFocused.location ? "#22c55e" : "#6b7280"}
-                  style={{ marginRight: 12 }}
-                />
-                <TextInput
-                  className="flex-1 text-gray-800 text-lg"
-                  value={formData.location}
-                  onChangeText={(value) => handleInputChange("location", value)}
-                  placeholder="Where is your plant located?"
-                  placeholderTextColor="#9ca3af"
-                  onFocus={() => handleInputFocus("location")}
-                  onBlur={() => handleInputBlur("location")}
-                />
-              </View>
-            </View>
-            {errors.location && (
-              <Text className="text-red-500 text-sm mt-2 ml-1">
-                {errors.location}
-              </Text>
-            )}
-          </View>
-
-          {/* Care Schedule */}
-          <View>
-            <Text className="text-lg font-semibold text-gray-800 mb-4">
-              Care Schedule
-            </Text>
-
-            {/* Watering Frequency */}
-            <View className="mb-4">
-              <Text className="text-sm font-semibold text-gray-700 mb-3">
-                Watering Frequency (days) *
-              </Text>
-              <View
-                className={`bg-white p-4 rounded-xl border-2 shadow-sm ${
-                  isFocused.wateringFrequency
-                    ? "border-green-500 bg-green-50"
-                    : errors.wateringFrequency
-                    ? "border-red-500 bg-red-50"
-                    : "border-gray-200"
-                }`}
+              <TouchableOpacity
+                onPress={handleAddPlant}
+                disabled={loading}
+                className="p-2 rounded-full"
+                style={{
+                  backgroundColor: loading ? colors.textMuted : colors.primary,
+                }}
               >
-                <View className="flex-row items-center">
-                  <Ionicons
-                    name="water-outline"
-                    size={20}
-                    color={isFocused.wateringFrequency ? "#22c55e" : "#6b7280"}
-                    style={{ marginRight: 12 }}
-                  />
-                  <TextInput
-                    className="flex-1 text-gray-800 text-lg"
-                    value={formData.wateringFrequency}
-                    onChangeText={(value) =>
-                      handleInputChange("wateringFrequency", value)
-                    }
-                    placeholder="7"
-                    placeholderTextColor="#9ca3af"
-                    keyboardType="numeric"
-                    onFocus={() => handleInputFocus("wateringFrequency")}
-                    onBlur={() => handleInputBlur("wateringFrequency")}
-                  />
-                  <Text className="text-gray-500">days</Text>
+                {loading ? (
+                  <ActivityIndicator color="white" size="small" />
+                ) : (
+                  <Ionicons name="checkmark" size={20} color="white" />
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        <ScrollView
+          className="flex-1 px-4"
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingVertical: 16, gap: 16 }}
+        >
+          {/* Plant Image Card */}
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-4">
+                <Ionicons name="image" size={18} color={colors.primary} />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Plant Photo
+                </Text>
+              </View>
+
+              <View className="px-4">
+                {/* Photo Container */}
+                <View className="mb-3">
+                  {formData.imageUrl ? (
+                    <View className="relative rounded-xl overflow-hidden w-full h-48">
+                      <Image
+                        source={{ uri: formData.imageUrl }}
+                        className="absolute inset-0 w-full h-full"
+                        resizeMode="cover"
+                      />
+                      <TouchableOpacity
+                        onPress={() =>
+                          setFormData({ ...formData, imageUrl: "" })
+                        }
+                        className="absolute top-2 right-2 p-2 rounded-full"
+                        style={{ backgroundColor: colors.error }}
+                      >
+                        <Ionicons name="close" size={16} color="white" />
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View
+                      className="rounded-xl py-12 px-8 items-center border-2 border-dashed"
+                      style={{
+                        borderColor: colors.border,
+                        backgroundColor: colors.surfaceSecondary,
+                      }}
+                    >
+                      <View
+                        className="w-20 h-20 rounded-full items-center justify-center mb-4"
+                        style={{ backgroundColor: colors.primaryLight }}
+                      >
+                        <Ionicons
+                          name="camera"
+                          size={36}
+                          color={colors.primary}
+                        />
+                      </View>
+                      <Text
+                        className="text-center text-base"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        Add a photo of your plant
+                      </Text>
+                    </View>
+                  )}
+                </View>
+
+                {/* Buttons Container */}
+                <View className="flex-row mt-3">
+                  <TouchableOpacity
+                    onPress={pickImage}
+                    disabled={imageLoading}
+                    className="flex-1 py-4 rounded-2xl items-center mr-3"
+                    style={{
+                      backgroundColor: colors.primary,
+                      opacity: imageLoading ? 0.7 : 1,
+                    }}
+                  >
+                    {imageLoading ? (
+                      <ActivityIndicator color="white" size="small" />
+                    ) : (
+                      <>
+                        <View className="bg-white/20 p-3 rounded-full mb-2">
+                          <Ionicons name="images" size={24} color="white" />
+                        </View>
+                        <Text className="text-white font-semibold text-base">
+                          Gallery
+                        </Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={takePhoto}
+                    disabled={imageLoading}
+                    className="flex-1 py-4 rounded-2xl items-center ml-3"
+                    style={{
+                      backgroundColor: colors.success,
+                      opacity: imageLoading ? 0.7 : 1,
+                    }}
+                  >
+                    {imageLoading ? (
+                      <ActivityIndicator color="white" size="small" />
+                    ) : (
+                      <>
+                        <View className="bg-white/20 p-3 rounded-full mb-2">
+                          <Ionicons name="camera" size={24} color="white" />
+                        </View>
+                        <Text className="text-white font-semibold text-base">
+                          Camera
+                        </Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
                 </View>
               </View>
-              {errors.wateringFrequency && (
-                <Text className="text-red-500 text-sm mt-2 ml-1">
-                  {errors.wateringFrequency}
-                </Text>
-              )}
             </View>
+          </View>
 
-            {/* Fertilizing Frequency */}
-            <View>
-              <Text className="text-sm font-semibold text-gray-700 mb-3">
-                Fertilizing Frequency (days) *
-              </Text>
-              <View
-                className={`bg-white p-4 rounded-xl border-2 shadow-sm ${
-                  isFocused.fertilizingFrequency
-                    ? "border-green-500 bg-green-50"
-                    : errors.fertilizingFrequency
-                    ? "border-red-500 bg-red-50"
-                    : "border-gray-200"
-                }`}
-              >
-                <View className="flex-row items-center">
-                  <Ionicons
-                    name="nutrition-outline"
-                    size={20}
-                    color={
-                      isFocused.fertilizingFrequency ? "#22c55e" : "#6b7280"
-                    }
-                    style={{ marginRight: 12 }}
-                  />
-                  <TextInput
-                    className="flex-1 text-gray-800 text-lg"
-                    value={formData.fertilizingFrequency}
-                    onChangeText={(value) =>
-                      handleInputChange("fertilizingFrequency", value)
-                    }
-                    placeholder="30"
-                    placeholderTextColor="#9ca3af"
-                    keyboardType="numeric"
-                    onFocus={() => handleInputFocus("fertilizingFrequency")}
-                    onBlur={() => handleInputBlur("fertilizingFrequency")}
-                  />
-                  <Text className="text-gray-500">days</Text>
+          {/* Basic Information Card */}
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-4">
+                <Ionicons name="information" size={18} color={colors.primary} />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Basic Information
+                </Text>
+              </View>
+
+              <View className="space-y-4">
+                {/* Plant Name */}
+                <View>
+                  <Text
+                    className="text-sm font-semibold mb-2"
+                    style={{ color: colors.text }}
+                  >
+                    Plant Name *
+                  </Text>
+                  <View
+                    className={`p-4 rounded-xl border ${
+                      isFocused.name ? "border-2" : "border"
+                    }`}
+                    style={{
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: isFocused.name
+                        ? colors.primary
+                        : errors.name
+                        ? colors.error
+                        : colors.border,
+                    }}
+                  >
+                    <View className="flex-row items-center">
+                      <Ionicons
+                        name="leaf"
+                        size={20}
+                        color={
+                          isFocused.name ? colors.primary : colors.textSecondary
+                        }
+                        style={{ marginRight: 12 }}
+                      />
+                      <TextInput
+                        className="flex-1 text-base"
+                        value={formData.name}
+                        onChangeText={(value) =>
+                          handleInputChange("name", value)
+                        }
+                        placeholder="Enter plant name"
+                        placeholderTextColor={colors.textMuted}
+                        onFocus={() => handleInputFocus("name")}
+                        onBlur={() => handleInputBlur("name")}
+                        style={{ color: colors.text }}
+                      />
+                    </View>
+                  </View>
+                  {errors.name && (
+                    <Text
+                      className="mt-1 text-sm"
+                      style={{ color: colors.error }}
+                    >
+                      {errors.name}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Species */}
+                <View>
+                  <Text
+                    className="text-sm font-semibold mb-2"
+                    style={{ color: colors.text }}
+                  >
+                    Species *
+                  </Text>
+                  <View
+                    className={`p-4 rounded-xl border ${
+                      isFocused.species ? "border-2" : "border"
+                    }`}
+                    style={{
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: isFocused.species
+                        ? colors.primary
+                        : errors.species
+                        ? colors.error
+                        : colors.border,
+                    }}
+                  >
+                    <View className="flex-row items-center">
+                      <Ionicons
+                        name="flower"
+                        size={20}
+                        color={
+                          isFocused.species
+                            ? colors.primary
+                            : colors.textSecondary
+                        }
+                        style={{ marginRight: 12 }}
+                      />
+                      <TextInput
+                        className="flex-1 text-base"
+                        value={formData.species}
+                        onChangeText={(value) =>
+                          handleInputChange("species", value)
+                        }
+                        placeholder="Enter species (e.g., Monstera deliciosa)"
+                        placeholderTextColor={colors.textMuted}
+                        onFocus={() => handleInputFocus("species")}
+                        onBlur={() => handleInputBlur("species")}
+                        style={{ color: colors.text }}
+                      />
+                    </View>
+                  </View>
+                  {errors.species && (
+                    <Text
+                      className="mt-1 text-sm"
+                      style={{ color: colors.error }}
+                    >
+                      {errors.species}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Category Selection */}
+                <View>
+                  <Text
+                    className="text-sm font-semibold mb-2"
+                    style={{ color: colors.text }}
+                  >
+                    Category *
+                  </Text>
+                  <View className="flex-row flex-wrap -m-1">
+                    {[
+                      "Indoor",
+                      "Outdoor",
+                      "Succulent",
+                      "Herb",
+                      "Flower",
+                      "Tree",
+                      "Other",
+                    ].map((cat) => (
+                      <TouchableOpacity
+                        key={cat}
+                        onPress={() => handleInputChange("category", cat)}
+                        className={`m-1 px-4 py-2 rounded-full border ${
+                          formData.category === cat ? "border-2" : "border"
+                        }`}
+                        style={{
+                          backgroundColor:
+                            formData.category === cat
+                              ? colors.primaryLight
+                              : colors.surfaceSecondary,
+                          borderColor:
+                            formData.category === cat
+                              ? colors.primary
+                              : colors.border,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            color:
+                              formData.category === cat
+                                ? colors.primary
+                                : colors.textSecondary,
+                            fontWeight:
+                              formData.category === cat ? "600" : "normal",
+                          }}
+                        >
+                          {cat}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+
+                {/* Location */}
+                <View>
+                  <Text
+                    className="text-sm font-semibold mb-2"
+                    style={{ color: colors.text }}
+                  >
+                    Location *
+                  </Text>
+                  <View
+                    className={`p-4 rounded-xl border ${
+                      isFocused.location ? "border-2" : "border"
+                    }`}
+                    style={{
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: isFocused.location
+                        ? colors.primary
+                        : errors.location
+                        ? colors.error
+                        : colors.border,
+                    }}
+                  >
+                    <View className="flex-row items-center">
+                      <Ionicons
+                        name="location"
+                        size={20}
+                        color={
+                          isFocused.location
+                            ? colors.primary
+                            : colors.textSecondary
+                        }
+                        style={{ marginRight: 12 }}
+                      />
+                      <TextInput
+                        className="flex-1 text-base"
+                        value={formData.location}
+                        onChangeText={(value) =>
+                          handleInputChange("location", value)
+                        }
+                        placeholder="Where is your plant located?"
+                        placeholderTextColor={colors.textMuted}
+                        onFocus={() => handleInputFocus("location")}
+                        onBlur={() => handleInputBlur("location")}
+                        style={{ color: colors.text }}
+                      />
+                    </View>
+                  </View>
+                  {errors.location && (
+                    <Text
+                      className="mt-1 text-sm"
+                      style={{ color: colors.error }}
+                    >
+                      {errors.location}
+                    </Text>
+                  )}
                 </View>
               </View>
-              {errors.fertilizingFrequency && (
-                <Text className="text-red-500 text-sm mt-2 ml-1">
-                  {errors.fertilizingFrequency}
-                </Text>
-              )}
             </View>
           </View>
 
-          {/* Notes */}
-          <View>
-            <Text className="text-sm font-semibold text-gray-700 mb-3">
-              Notes (Optional)
-            </Text>
-            <View
-              className={`bg-white p-4 rounded-xl border-2 shadow-sm ${
-                isFocused.notes
-                  ? "border-green-500 bg-green-50"
-                  : "border-gray-200"
-              }`}
-            >
-              <View className="flex-row items-start">
-                <Ionicons
-                  name="document-text-outline"
-                  size={20}
-                  color={isFocused.notes ? "#22c55e" : "#6b7280"}
-                  style={{ marginRight: 12, marginTop: 2 }}
-                />
-                <TextInput
-                  className="flex-1 text-gray-800 text-lg"
-                  value={formData.notes}
-                  onChangeText={(value) => handleInputChange("notes", value)}
-                  placeholder="Add any special care notes..."
-                  placeholderTextColor="#9ca3af"
-                  multiline
-                  numberOfLines={4}
-                  textAlignVertical="top"
-                  onFocus={() => handleInputFocus("notes")}
-                  onBlur={() => handleInputBlur("notes")}
-                />
+          {/* Care Schedule Card */}
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-4">
+                <Ionicons name="calendar" size={18} color={colors.primary} />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Care Schedule
+                </Text>
+              </View>
+
+              <View className="space-y-4">
+                {/* Watering Frequency */}
+                <View>
+                  <Text
+                    className="text-sm font-semibold mb-2"
+                    style={{ color: colors.text }}
+                  >
+                    Watering Frequency (days) *
+                  </Text>
+                  <View
+                    className={`p-4 rounded-xl border ${
+                      isFocused.wateringFrequency ? "border-2" : "border"
+                    }`}
+                    style={{
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: isFocused.wateringFrequency
+                        ? colors.primary
+                        : errors.wateringFrequency
+                        ? colors.error
+                        : colors.border,
+                    }}
+                  >
+                    <View className="flex-row items-center">
+                      <Ionicons
+                        name="water"
+                        size={20}
+                        color={
+                          isFocused.wateringFrequency
+                            ? colors.primary
+                            : colors.textSecondary
+                        }
+                        style={{ marginRight: 12 }}
+                      />
+                      <TextInput
+                        className="flex-1 text-base"
+                        value={formData.wateringFrequency}
+                        onChangeText={(value) =>
+                          handleInputChange("wateringFrequency", value)
+                        }
+                        placeholder="7"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="numeric"
+                        onFocus={() => handleInputFocus("wateringFrequency")}
+                        onBlur={() => handleInputBlur("wateringFrequency")}
+                        style={{ color: colors.text }}
+                      />
+                      <Text style={{ color: colors.textSecondary }}>days</Text>
+                    </View>
+                  </View>
+                  {errors.wateringFrequency && (
+                    <Text
+                      className="mt-1 text-sm"
+                      style={{ color: colors.error }}
+                    >
+                      {errors.wateringFrequency}
+                    </Text>
+                  )}
+                </View>
+
+                {/* Fertilizing Frequency */}
+                <View>
+                  <Text
+                    className="text-sm font-semibold mb-2"
+                    style={{ color: colors.text }}
+                  >
+                    Fertilizing Frequency (days) *
+                  </Text>
+                  <View
+                    className={`p-4 rounded-xl border ${
+                      isFocused.fertilizingFrequency ? "border-2" : "border"
+                    }`}
+                    style={{
+                      backgroundColor: colors.surfaceSecondary,
+                      borderColor: isFocused.fertilizingFrequency
+                        ? colors.primary
+                        : errors.fertilizingFrequency
+                        ? colors.error
+                        : colors.border,
+                    }}
+                  >
+                    <View className="flex-row items-center">
+                      <Ionicons
+                        name="leaf"
+                        size={20}
+                        color={
+                          isFocused.fertilizingFrequency
+                            ? colors.primary
+                            : colors.textSecondary
+                        }
+                        style={{ marginRight: 12 }}
+                      />
+                      <TextInput
+                        className="flex-1 text-base"
+                        value={formData.fertilizingFrequency}
+                        onChangeText={(value) =>
+                          handleInputChange("fertilizingFrequency", value)
+                        }
+                        placeholder="30"
+                        placeholderTextColor={colors.textMuted}
+                        keyboardType="numeric"
+                        onFocus={() => handleInputFocus("fertilizingFrequency")}
+                        onBlur={() => handleInputBlur("fertilizingFrequency")}
+                        style={{ color: colors.text }}
+                      />
+                      <Text style={{ color: colors.textSecondary }}>days</Text>
+                    </View>
+                  </View>
+                  {errors.fertilizingFrequency && (
+                    <Text
+                      className="mt-1 text-sm"
+                      style={{ color: colors.error }}
+                    >
+                      {errors.fertilizingFrequency}
+                    </Text>
+                  )}
+                </View>
               </View>
             </View>
           </View>
 
-          {/* Quick Tips */}
-          <View className="bg-blue-50 p-4 rounded-xl border border-blue-200">
-            <View className="flex-row items-start">
-              <Ionicons name="information-circle" size={20} color="#3b82f6" />
-              <View className="ml-3 flex-1">
-                <Text className="text-blue-800 font-semibold mb-2">
-                  Quick Tips
+          {/* Notes Card */}
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden mb-6"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-4">
+                <Ionicons
+                  name="document-text"
+                  size={18}
+                  color={colors.primary}
+                />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Notes
                 </Text>
-                <Text className="text-blue-700 text-sm">
-                  • Most indoor plants need water every 7-14 days{"\n"}•
-                  Fertilize during growing season (spring/summer){"\n"}• Keep
-                  notes about your plant's specific needs{"\n"}• Photos help
-                  track growth and health
-                </Text>
+              </View>
+
+              <View>
+                <View
+                  className={`p-4 rounded-xl border ${
+                    isFocused.notes ? "border-2" : "border"
+                  }`}
+                  style={{
+                    backgroundColor: colors.surfaceSecondary,
+                    borderColor: isFocused.notes
+                      ? colors.primary
+                      : colors.border,
+                  }}
+                >
+                  <TextInput
+                    className="text-base"
+                    value={formData.notes}
+                    onChangeText={(value) => handleInputChange("notes", value)}
+                    placeholder="Add any special care notes..."
+                    placeholderTextColor={colors.textMuted}
+                    multiline
+                    numberOfLines={4}
+                    textAlignVertical="top"
+                    onFocus={() => handleInputFocus("notes")}
+                    onBlur={() => handleInputBlur("notes")}
+                    style={{ color: colors.text }}
+                  />
+                </View>
               </View>
             </View>
           </View>

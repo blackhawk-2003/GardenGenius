@@ -212,13 +212,17 @@ export default function GardenScreen() {
 
       {/* Filter Tabs */}
       <View
-        className="px-6 py-4 border-b"
+        className="px-4 py-3 border-b"
         style={{
           backgroundColor: colors.surface,
           borderBottomColor: colors.border,
         }}
       >
-        <View className="flex-row space-x-2">
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ paddingHorizontal: 2 }}
+        >
           {[
             { key: "all", label: "All", icon: "leaf" },
             { key: "healthy", label: "Healthy", icon: "checkmark-circle" },
@@ -227,30 +231,35 @@ export default function GardenScreen() {
           ].map((filter) => (
             <TouchableOpacity
               key={filter.key}
-              className={`flex-1 py-2 px-3 rounded-lg flex-row items-center justify-center space-x-1 ${
-                activeFilter === filter.key ? "" : ""
+              className={`mr-3 py-2.5 px-4 rounded-full flex-row items-center ${
+                activeFilter === filter.key ? "border-2" : "border"
               }`}
               style={{
                 backgroundColor:
                   activeFilter === filter.key
-                    ? colors.primary
+                    ? colors.primaryLight
                     : colors.surfaceSecondary,
+                borderColor:
+                  activeFilter === filter.key ? colors.primary : colors.border,
               }}
               onPress={() => setActiveFilter(filter.key as FilterType)}
             >
               <Ionicons
                 name={filter.icon as any}
-                size={16}
+                size={18}
                 color={
-                  activeFilter === filter.key ? "white" : colors.textSecondary
+                  activeFilter === filter.key
+                    ? colors.primary
+                    : colors.textSecondary
                 }
+                style={{ marginRight: 6 }}
               />
               <Text
                 className="text-sm font-medium"
                 style={{
                   color:
                     activeFilter === filter.key
-                      ? "white"
+                      ? colors.primary
                       : colors.textSecondary,
                 }}
               >
@@ -258,7 +267,7 @@ export default function GardenScreen() {
               </Text>
             </TouchableOpacity>
           ))}
-        </View>
+        </ScrollView>
       </View>
 
       <ScrollView

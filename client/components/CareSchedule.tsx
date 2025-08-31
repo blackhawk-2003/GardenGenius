@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, Alert } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useThemeStore } from "../stores/themeStore";
+import { useThemeStore, ThemeColors } from "../stores/themeStore";
 import { router, useFocusEffect } from "expo-router";
 import api from "../services/api";
 import CreateTaskModal from "./CreateTaskModal";
@@ -57,7 +57,7 @@ export const CareSchedule: React.FC<CareScheduleProps> = ({
 
   useEffect(() => {
     loadCustomTasks();
-  }, []);
+  }, [tasks]);
 
   // Reload tasks when component comes into focus
   useFocusEffect(
@@ -68,17 +68,23 @@ export const CareSchedule: React.FC<CareScheduleProps> = ({
 
   const loadCustomTasks = async () => {
     try {
-      const response = await api.getTodayTasks();
-      console.log("Today's tasks response:", response);
+      const response = await api.getAllTasks({
+        status: "pending",
+        due: "today",
+      });
+      console.log("Today's custom tasks response:", response);
       if (response.success) {
-        const tasksData = response.data?.tasks || response.data || [];
-        // Ensure unique tasks to prevent duplicate key errors
-        const uniqueTasks = Array.isArray(tasksData)
-          ? tasksData.filter(
-              (task, index, self) =>
-                index === self.findIndex((t) => t._id === task._id)
-            )
-          : [];
+        const tasksData = response.data || [];
+        // Filter out tasks that match plant care tasks to avoid duplicates
+        const plantTaskIds = tasks.map((task) => task.id.split("_")[0]); // Get just the plant ID part
+        const uniqueTasks = tasksData.filter((task: CustomTask) => {
+          // If task has a plantId, check if it matches any plant care task
+          if (task.plantId) {
+            return !plantTaskIds.includes(task.plantId._id);
+          }
+          // If no plantId, it's a custom task without a plant reference
+          return true;
+        });
         setCustomTasks(uniqueTasks);
       } else {
         setCustomTasks([]);
@@ -235,224 +241,313 @@ export const CareSchedule: React.FC<CareScheduleProps> = ({
   };
 
   return (
-    <View className="bg-white rounded-lg shadow-sm border border-gray-200">
-      <View className="p-4 border-b border-gray-200 flex-row items-center justify-between">
-        <View className="flex-row items-center flex-1 mr-2">
-          <Ionicons name="calendar" size={20} color={colors.primary} />
-          <Text
-            className="text-lg font-bold ml-2"
-            style={{ color: colors.text }}
-          >
-            Tasks & Overdue
-          </Text>
-        </View>
-        <View className="flex-row items-center flex-shrink-0">
-          <TouchableOpacity
-            className="flex-row items-center px-2 py-1 rounded-full mr-2"
-            style={{ backgroundColor: colors.primaryLight }}
-            onPress={() => router.push("/tasks")}
-          >
-            <Ionicons name="list" size={14} color={colors.primary} />
+    <View
+      className="rounded-2xl shadow-sm border overflow-hidden"
+      style={{
+        backgroundColor: colors.surface,
+        borderColor: colors.border,
+      }}
+    >
+      <View className="px-4 py-4">
+        <View className="flex-row items-center justify-between">
+          <View className="flex-row items-center flex-1">
+            <Ionicons name="calendar" size={18} color={colors.primary} />
             <Text
-              className="text-xs font-medium ml-1"
-              style={{ color: colors.primary }}
+              className="text-base font-semibold ml-2"
+              style={{ color: colors.text }}
             >
-              View All
+              Tasks & Overdue
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="flex-row items-center px-2 py-1 rounded-full"
-            style={{ backgroundColor: colors.primary }}
-            onPress={handleCreateTask}
-          >
-            <Ionicons name="add" size={14} color="white" />
-            <Text className="text-white text-xs font-medium ml-1">
-              New Task
-            </Text>
-          </TouchableOpacity>
+          </View>
+          <View className="flex-row items-center space-x-2">
+            <TouchableOpacity
+              className="flex-row items-center px-3 py-1.5 rounded-full"
+              style={{ backgroundColor: colors.surfaceSecondary }}
+              onPress={() => router.push("/tasks")}
+            >
+              <Ionicons name="list" size={16} color={colors.primary} />
+              <Text
+                className="text-sm font-medium ml-1.5"
+                style={{ color: colors.primary }}
+              >
+                View All
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center px-3 py-1.5 rounded-full"
+              style={{ backgroundColor: colors.primary }}
+              onPress={handleCreateTask}
+            >
+              <Ionicons name="add" size={16} color="white" />
+              <Text className="text-sm font-medium text-white ml-1.5">
+                New Task
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
       {tasks.length === 0 && customTasks.length === 0 ? (
-        <View className="p-6 items-center">
-          <Ionicons
-            name="calendar-outline"
-            size={48}
-            color={colors.textSecondary}
-          />
-          <Text className="text-gray-600 mt-2" style={{ color: colors.text }}>
+        <View className="px-4 py-8 items-center">
+          <View
+            className="w-16 h-16 rounded-full items-center justify-center mb-3"
+            style={{ backgroundColor: colors.surfaceSecondary }}
+          >
+            <Ionicons
+              name="calendar-outline"
+              size={32}
+              color={colors.textSecondary}
+            />
+          </View>
+          <Text
+            className="text-base font-medium mb-1"
+            style={{ color: colors.text }}
+          >
             No tasks for today
           </Text>
           <Text
-            className="text-gray-500 text-sm mt-1"
+            className="text-sm text-center"
             style={{ color: colors.textSecondary }}
           >
             You&apos;re all caught up!
           </Text>
         </View>
       ) : (
-        <View>
-          {tasks.map((task, index) => (
-            <TouchableOpacity
-              key={`${task.id}-${index}`}
-              className={`p-4 border-b border-gray-100 flex-row items-center ${
-                task.completed ? "opacity-50" : ""
-              } ${
-                task.isOverdue && !task.completed
-                  ? "bg-red-50 border-l-4 border-l-red-500"
-                  : ""
-              }`}
-              onPress={() => !task.completed && onTaskComplete(task.id)}
-            >
-              <View
-                className={`w-10 h-10 rounded-full items-center justify-center mr-3 ${
-                  task.completed
-                    ? "bg-green-100"
-                    : task.isOverdue
-                    ? "bg-red-100"
-                    : "bg-gray-100"
+        <View className="px-4 pb-4">
+          <View className="space-y-3">
+            {tasks.map((task, index) => (
+              <TouchableOpacity
+                key={`${task.id}-${index}`}
+                className={`p-3 rounded-xl flex-row items-center ${
+                  task.completed ? "opacity-60" : ""
                 }`}
-              >
-                <Ionicons
-                  name={
+                style={{
+                  backgroundColor:
                     task.isOverdue && !task.completed
-                      ? "warning"
-                      : getTaskIcon(task.type)
-                  }
-                  size={20}
-                  color={
-                    task.completed
-                      ? "#22c55e"
+                      ? colors.errorLight
+                      : colors.surfaceSecondary,
+                  borderLeftWidth: 3,
+                  borderLeftColor:
+                    task.isOverdue && !task.completed
+                      ? colors.error
+                      : task.completed
+                      ? colors.success
+                      : colors.primary,
+                }}
+                onPress={() => !task.completed && onTaskComplete(task.id)}
+              >
+                <View
+                  className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                  style={{
+                    backgroundColor: task.completed
+                      ? colors.successLight
                       : task.isOverdue
-                      ? "#ef4444"
-                      : getTaskColor(task.type)
-                  }
-                />
-              </View>
-
-              <View className="flex-1">
-                <View className="flex-row items-center">
-                  <Text
-                    className={`font-semibold ${
-                      task.completed
-                        ? "text-gray-500 line-through"
-                        : task.isOverdue
-                        ? "text-red-800"
-                        : "text-gray-800"
-                    }`}
-                  >
-                    {getTaskText(task.type)} {task.plantName}
-                  </Text>
-                  {task.isOverdue && !task.completed && (
-                    <View className="ml-2 px-2 py-1 bg-red-100 rounded-full">
-                      <Text className="text-xs font-bold text-red-700">
-                        URGENT
-                      </Text>
-                    </View>
-                  )}
-                </View>
-                <Text
-                  className={`text-sm ${
-                    task.completed
-                      ? "text-gray-500"
-                      : task.isOverdue
-                      ? "text-red-600 font-semibold"
-                      : "text-gray-500"
-                  }`}
-                >
-                  {task.isOverdue ? "Overdue: " : "Due: "}
-                  {formatDueDate(
-                    task.dueDate,
-                    task.isOverdue,
-                    task.daysOverdue
-                  )}
-                </Text>
-              </View>
-
-              {task.completed ? (
-                <Ionicons name="checkmark-circle" size={24} color="#22c55e" />
-              ) : (
-                <TouchableOpacity
-                  className={`w-8 h-8 rounded-full items-center justify-center ${
-                    task.isOverdue ? "bg-red-500" : "bg-green-500"
-                  }`}
-                  onPress={() => onTaskComplete(task.id)}
+                      ? colors.errorLight
+                      : colors.primaryLight,
+                  }}
                 >
                   <Ionicons
-                    name={task.isOverdue ? "checkmark-circle" : "checkmark"}
-                    size={task.isOverdue ? 18 : 16}
-                    color="white"
+                    name={
+                      task.isOverdue && !task.completed
+                        ? "warning"
+                        : getTaskIcon(task.type)
+                    }
+                    size={20}
+                    color={
+                      task.completed
+                        ? colors.success
+                        : task.isOverdue
+                        ? colors.error
+                        : colors.primary
+                    }
                   />
-                </TouchableOpacity>
-              )}
-            </TouchableOpacity>
-          ))}
+                </View>
+
+                <View className="flex-1">
+                  <View className="flex-row items-center">
+                    <Text
+                      className={`font-semibold ${
+                        task.completed ? "line-through" : ""
+                      }`}
+                      style={{
+                        color: task.completed
+                          ? colors.textSecondary
+                          : task.isOverdue
+                          ? colors.error
+                          : colors.text,
+                      }}
+                    >
+                      {getTaskText(task.type)} {task.plantName}
+                    </Text>
+                    {task.isOverdue && !task.completed && (
+                      <View
+                        className="ml-2 px-2 py-0.5 rounded-full"
+                        style={{ backgroundColor: colors.errorLight }}
+                      >
+                        <Text
+                          className="text-xs font-semibold"
+                          style={{ color: colors.error }}
+                        >
+                          URGENT
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text
+                    className="text-sm mt-0.5"
+                    style={{
+                      color: task.completed
+                        ? colors.textSecondary
+                        : task.isOverdue
+                        ? colors.error
+                        : colors.textSecondary,
+                    }}
+                  >
+                    {task.isOverdue ? "Overdue: " : "Due: "}
+                    {formatDueDate(
+                      task.dueDate,
+                      task.isOverdue,
+                      task.daysOverdue
+                    )}
+                  </Text>
+                </View>
+
+                {task.completed ? (
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={24}
+                    color={colors.success}
+                  />
+                ) : (
+                  <TouchableOpacity
+                    className="w-8 h-8 rounded-full items-center justify-center"
+                    style={{
+                      backgroundColor: task.isOverdue
+                        ? colors.error
+                        : colors.success,
+                      opacity: task.completed ? 0.6 : 1,
+                    }}
+                    onPress={() => onTaskComplete(task.id)}
+                  >
+                    <Ionicons
+                      name={task.isOverdue ? "checkmark-circle" : "checkmark"}
+                      size={task.isOverdue ? 18 : 16}
+                      color="white"
+                    />
+                  </TouchableOpacity>
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       )}
 
       {/* Custom Tasks */}
       {customTasks.length > 0 && (
-        <View className="p-4 border-t border-gray-200">
-          <Text className="text-base font-semibold text-gray-700 mb-3">
-            Custom Tasks
-          </Text>
-          {customTasks.map((task, index) => (
-            <View
-              key={`${task._id}-${index}`}
-              className="flex-row items-center justify-between p-3 mb-2 rounded-lg"
-              style={{
-                backgroundColor: task.isOverdue ? "#FEF2F2" : "#F9FAFB",
-                borderLeftWidth: 4,
-                borderLeftColor: getPriorityColor(task.priority),
-              }}
+        <View className="px-4 pb-4">
+          <View className="flex-row items-center mb-3">
+            <Ionicons name="list" size={18} color={colors.primary} />
+            <Text
+              className="text-base font-semibold ml-2"
+              style={{ color: colors.text }}
             >
-              <View className="flex-1 flex-row items-center">
-                <View
-                  className="w-8 h-8 rounded-full items-center justify-center mr-3"
-                  style={{ backgroundColor: colors.primaryLight }}
-                >
-                  <Ionicons
-                    name={getCategoryIcon(task.category) as any}
-                    size={16}
-                    color={colors.primary}
-                  />
-                </View>
-                <View className="flex-1">
-                  <Text
-                    className="text-sm font-medium"
-                    style={{ color: colors.text }}
-                    numberOfLines={1}
+              Custom Tasks
+            </Text>
+          </View>
+          <View className="space-y-3">
+            {customTasks.map((task, index) => (
+              <View
+                key={`${task._id}-${index}`}
+                className="p-3 rounded-xl flex-row items-center"
+                style={{
+                  backgroundColor: task.isOverdue
+                    ? colors.errorLight
+                    : colors.surfaceSecondary,
+                  borderLeftWidth: 3,
+                  borderLeftColor: task.isOverdue
+                    ? colors.error
+                    : getPriorityColor(task.priority),
+                }}
+              >
+                <View className="flex-1 flex-row items-center">
+                  <View
+                    className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                    style={{
+                      backgroundColor: task.isOverdue
+                        ? colors.errorLight
+                        : colors.primaryLight,
+                    }}
                   >
-                    {task.title}
-                  </Text>
-                  <Text
-                    className="text-xs"
-                    style={{ color: colors.textSecondary }}
-                  >
-                    {task.category} • {task.priority}
-                  </Text>
-                  {task.isOverdue && (
+                    <Ionicons
+                      name={getCategoryIcon(task.category) as any}
+                      size={20}
+                      color={task.isOverdue ? colors.error : colors.primary}
+                    />
+                  </View>
+                  <View className="flex-1">
                     <Text
-                      className="text-xs font-medium mt-1"
-                      style={{ color: colors.error }}
+                      className="text-sm font-semibold"
+                      style={{
+                        color: task.isOverdue ? colors.error : colors.text,
+                      }}
+                      numberOfLines={1}
                     >
-                      Overdue by {task.daysOverdue} days
+                      {task.title}
                     </Text>
-                  )}
+                    <View className="flex-row items-center mt-0.5">
+                      <Text
+                        className="text-xs"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        {task.category}
+                      </Text>
+                      <View
+                        className="w-1 h-1 rounded-full mx-2"
+                        style={{ backgroundColor: colors.textSecondary }}
+                      />
+                      <View
+                        className="px-1.5 py-0.5 rounded-full"
+                        style={{
+                          backgroundColor: `${getPriorityColor(
+                            task.priority
+                          )}20`,
+                        }}
+                      >
+                        <Text
+                          className="text-xs capitalize"
+                          style={{ color: getPriorityColor(task.priority) }}
+                        >
+                          {task.priority}
+                        </Text>
+                      </View>
+                    </View>
+                    {task.isOverdue && (
+                      <Text
+                        className="text-xs font-medium mt-1"
+                        style={{ color: colors.error }}
+                      >
+                        Overdue by {task.daysOverdue} days
+                      </Text>
+                    )}
+                  </View>
                 </View>
+                {task.status === "pending" && (
+                  <TouchableOpacity
+                    className="w-8 h-8 rounded-full items-center justify-center ml-2"
+                    style={{
+                      backgroundColor: task.isOverdue
+                        ? colors.error
+                        : colors.success,
+                    }}
+                    onPress={() => handleCompleteCustomTask(task._id)}
+                    disabled={loading}
+                  >
+                    <Ionicons name="checkmark" size={16} color="white" />
+                  </TouchableOpacity>
+                )}
               </View>
-              {task.status === "pending" && (
-                <TouchableOpacity
-                  className="ml-3 p-2 rounded-full"
-                  style={{ backgroundColor: colors.success }}
-                  onPress={() => handleCompleteCustomTask(task._id)}
-                  disabled={loading}
-                >
-                  <Ionicons name="checkmark" size={16} color="white" />
-                </TouchableOpacity>
-              )}
-            </View>
-          ))}
+            ))}
+          </View>
         </View>
       )}
 

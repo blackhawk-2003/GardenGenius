@@ -1,50 +1,198 @@
-# Welcome to your Expo app 👋
+# 🌱 GardenGenius Client
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The React Native frontend for GardenGenius, built with Expo and modern development practices.
 
-## Get started
+## 🚀 Features
 
-1. Install dependencies
+- **Modern UI/UX**: Beautiful, consistent design across all screens
+- **Dark Mode**: Full theme support with smooth transitions
+- **File-based Routing**: Using Expo Router for intuitive navigation
+- **State Management**: Zustand for efficient state handling
+- **Type Safety**: Full TypeScript implementation
+- **Responsive Design**: Works across different screen sizes
+- **Offline Support**: Local data persistence
+- **Push Notifications**: Care reminders and alerts
+
+## 🛠 Tech Stack
+
+- **Framework**: React Native with Expo
+- **Navigation**: Expo Router
+- **Styling**: NativeWind (TailwindCSS)
+- **State**: Zustand + AsyncStorage
+- **Icons**: Ionicons
+- **Forms**: Custom form handling
+- **Images**: Expo ImagePicker
+- **Notifications**: Expo Notifications
+
+## 📁 Project Structure
+
+```
+src/
+├── app/                    # Screens (Expo Router)
+│   ├── (tabs)/            # Tab-based screens
+│   │   ├── index.tsx      # Home screen
+│   │   ├── garden.tsx     # Garden management
+│   │   ├── identify.tsx   # Plant identification
+│   │   ├── community.tsx  # Social features
+│   │   ├── stats.tsx      # Statistics
+│   │   └── profile.tsx    # User profile
+│   └── _layout.tsx        # Navigation layout
+├── components/            # Reusable components
+│   ├── AddPlantModal.tsx  # Plant creation modal
+│   ├── CareSchedule.tsx   # Task management
+│   ├── PlantCard.tsx      # Plant display card
+│   ├── StatsOverview.tsx  # Statistics component
+│   └── WeatherWidget.tsx  # Weather display
+├── services/             # API and utility services
+├── stores/              # State management
+└── assets/             # Static assets
+```
+
+## 🚀 Getting Started
+
+1. **Install dependencies**
 
    ```bash
    npm install
    ```
 
-2. Start the app
+2. **Environment Setup**
 
-   ```bash
-   npx expo start
+   Create a `.env` file with required variables:
+
+   ```env
+   API_URL=your_backend_url
+   WEATHER_API_KEY=your_weather_api_key
+   PLANT_ID_API_KEY=your_plant_id_api_key
    ```
 
-In the output, you'll find options to open the app in a
+3. **Start Development Server**
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+   ```bash
+   # Start Expo development server
+   npm start
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+   # Run on iOS
+   npm run ios
 
-## Get a fresh project
+   # Run on Android
+   npm run android
+   ```
 
-When you're ready, run:
+## 📱 Screen Overview
 
-```bash
-npm run reset-project
-```
+### Home Screen
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+- Quick actions for common tasks
+- Weather information
+- Care schedule
+- Recent plants
+- Statistics overview
 
-## Learn more
+### Garden Screen
 
-To learn more about developing your project with Expo, look at the following resources:
+- Plant list with filtering
+- Plant categories
+- Health status tracking
+- Care history
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### Identify Screen
 
-## Join the community
+- Plant identification
+- Photo capture/selection
+- Identification history
+- Save to garden option
 
-Join our community of developers creating universal apps.
+### Community Screen
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- User posts
+- Community events
+- Social interactions
+- Content sharing
+
+### Stats Screen
+
+- Plant statistics
+- Care history
+- Success metrics
+- Progress tracking
+
+### Profile Screen
+
+- User information
+- Settings management
+- Theme switching
+- Notification preferences
+
+## 🎨 Design System
+
+### Colors
+
+- Primary: Green (#22c55e)
+- Success: Green (#22c55e)
+- Warning: Orange (#f97316)
+- Error: Red (#ef4444)
+- Surface colors for dark/light modes
+
+### Typography
+
+- Font sizes: xs to 2xl
+- Font weights: normal to bold
+- Consistent line heights
+
+### Spacing
+
+- Consistent padding/margin scale
+- Card-based layouts
+- Proper component spacing
+
+### Components
+
+- Rounded corners (2xl for cards)
+- Consistent shadows
+- Proper border usage
+- Icon integration
+
+## 🔧 Development
+
+### Code Style
+
+- ESLint configuration
+- Prettier formatting
+- TypeScript strict mode
+- Component organization
+
+### Testing
+
+- Jest setup
+- Component testing
+- Integration testing
+- E2E testing (planned)
+
+### Performance
+
+- Image optimization
+- Lazy loading
+- Memory management
+- Cache handling
+
+## 📚 Documentation
+
+For more detailed documentation:
+
+- [Component Documentation](./docs/components.md)
+- [API Integration](./docs/api.md)
+- [State Management](./docs/state.md)
+- [Testing Guide](./docs/testing.md)
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
+
+---
+
+**🌱 Happy Coding!** 🌱

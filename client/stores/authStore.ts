@@ -76,7 +76,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
 
           const response = await fetch(
-            "http://10.202.212.128:3000/api/auth/me",
+            "http://10.184.223.128:3000/api/auth/me",
             {
               headers: {
                 Authorization: `Bearer ${token}`,
@@ -174,7 +174,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
       const response = await fetch(
-        "http://10.202.212.128:3000/api/auth/login",
+        "http://10.184.223.128:3000/api/auth/login",
         {
           method: "POST",
           headers: {

@@ -11,7 +11,6 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  Animated,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,6 +25,14 @@ interface Plant {
   name: string;
   species: string;
   imageUrl?: string;
+  category:
+    | "Indoor"
+    | "Outdoor"
+    | "Succulent"
+    | "Herb"
+    | "Flower"
+    | "Tree"
+    | "Other";
   healthStatus: "healthy" | "needs-care" | "sick";
   lastWatered: string;
   nextWatering: string;
@@ -49,6 +56,14 @@ interface EditFormData {
   species: string;
   location: string;
   description: string;
+  category:
+    | "Indoor"
+    | "Outdoor"
+    | "Succulent"
+    | "Herb"
+    | "Flower"
+    | "Tree"
+    | "Other";
   wateringFrequency: string;
   fertilizingFrequency: string;
   notes: string;
@@ -77,6 +92,7 @@ export default function PlantDetailsScreen() {
     species: "",
     location: "",
     description: "",
+    category: "Indoor",
     wateringFrequency: "",
     fertilizingFrequency: "",
     notes: "",
@@ -92,7 +108,7 @@ export default function PlantDetailsScreen() {
     if (id && user) {
       loadPlantDetails();
     }
-  }, [id, user]);
+  }, [id, user, loadPlantDetails]);
 
   const loadPlantDetails = async () => {
     try {
@@ -163,6 +179,7 @@ export default function PlantDetailsScreen() {
       species: plant.species || "",
       location: plant.location || "",
       description: plant.description || "",
+      category: plant.category || "Indoor",
       wateringFrequency: plant.wateringFrequency?.toString() || "7",
       fertilizingFrequency: plant.fertilizingFrequency?.toString() || "30",
       notes: plant.notes || "",
@@ -204,6 +221,7 @@ export default function PlantDetailsScreen() {
         species: formData.species.trim(),
         location: formData.location.trim(),
         description: formData.description.trim(),
+        category: formData.category,
         wateringFrequency: parseInt(formData.wateringFrequency) || 7,
         fertilizingFrequency: parseInt(formData.fertilizingFrequency) || 30,
         notes: formData.notes.trim(),
@@ -422,20 +440,23 @@ export default function PlantDetailsScreen() {
       </View>
 
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Plant Image */}
-        <View className="p-4">
+        {/* Plant Image Card */}
+        <View className="mx-6 mt-4">
           <View
-            className="w-full h-64 rounded-2xl items-center justify-center mb-6"
-            style={{ backgroundColor: colors.surfaceSecondary }}
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
           >
-            {plant.imageUrl ? (
+            {plant?.imageUrl ? (
               <Image
                 source={{ uri: plant.imageUrl }}
-                className="w-full h-64 rounded-2xl"
+                className="w-full h-64"
                 resizeMode="cover"
               />
             ) : (
-              <View className="items-center">
+              <View className="items-center justify-center h-64">
                 <View
                   className="w-20 h-20 rounded-full items-center justify-center mb-4"
                   style={{ backgroundColor: colors.primaryLight }}
@@ -451,258 +472,333 @@ export default function PlantDetailsScreen() {
               </View>
             )}
           </View>
+        </View>
 
-          {/* Health Status */}
+        {/* Quick Actions Card */}
+        <View className="mx-6 mt-4">
           <View
-            className="p-4 rounded-xl mb-6"
-            style={{ backgroundColor: colors.surface }}
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
           >
-            <View className="flex-row items-center justify-between mb-3">
-              <Text
-                className="text-lg font-bold"
-                style={{ color: colors.text }}
-              >
-                Health Status
-              </Text>
-              <View className="flex-row items-center">
-                <Ionicons
-                  name={getHealthStatusIcon(plant.healthStatus)}
-                  size={20}
-                  color={getHealthStatusColor(plant.healthStatus)}
-                />
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-3">
+                <Ionicons name="leaf" size={18} color={colors.primary} />
                 <Text
-                  className="ml-2 font-semibold capitalize"
-                  style={{ color: getHealthStatusColor(plant.healthStatus) }}
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
                 >
-                  {plant.healthStatus.replace("-", " ")}
+                  Quick Actions
                 </Text>
               </View>
-            </View>
-
-            {plant.description && (
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                {plant.description}
-              </Text>
-            )}
-          </View>
-
-          {/* Care Schedule */}
-          <View
-            className="p-4 rounded-xl mb-6"
-            style={{ backgroundColor: colors.surface }}
-          >
-            <Text
-              className="text-lg font-bold mb-4"
-              style={{ color: colors.text }}
-            >
-              Care Schedule
-            </Text>
-
-            <View className="space-y-4">
-              {/* Watering */}
-              <View className="flex-row items-center justify-between">
-                <View className="flex-row items-center flex-1">
-                  <View
-                    className="w-12 h-12 rounded-full items-center justify-center mr-3"
-                    style={{ backgroundColor: colors.primaryLight }}
-                  >
-                    <Ionicons name="water" size={24} color={colors.primary} />
-                  </View>
-                  <View className="flex-1">
-                    <Text
-                      className="font-semibold"
-                      style={{ color: colors.text }}
-                    >
-                      Watering
-                    </Text>
-                    <Text
-                      className="text-sm"
-                      style={{ color: colors.textSecondary }}
-                    >
-                      Next: {getDaysUntil(plant.nextWatering)}
-                    </Text>
-                    <Text
-                      className="text-xs"
-                      style={{ color: colors.textMuted }}
-                    >
-                      Last: {formatDate(plant.lastWatered)}
-                    </Text>
-                  </View>
-                </View>
+              <View className="flex-row justify-between px-2">
                 <TouchableOpacity
+                  className="w-[48%] items-center justify-center rounded-2xl"
+                  style={{
+                    backgroundColor: colors.primary,
+                    minHeight: 96,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    shadowColor: colors.primary,
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.15,
+                    shadowRadius: 6,
+                    elevation: 4,
+                    paddingVertical: 16,
+                    paddingHorizontal: 12,
+                  }}
                   onPress={handleWaterPlant}
                   disabled={watering}
-                  className="px-4 py-2 rounded-lg"
-                  style={{
-                    backgroundColor: watering
-                      ? colors.textMuted
-                      : colors.primary,
-                  }}
+                  activeOpacity={0.85}
                 >
                   {watering ? (
-                    <ActivityIndicator color="white" size="small" />
+                    <ActivityIndicator color="white" />
                   ) : (
-                    <Text className="text-white font-semibold">Water</Text>
+                    <>
+                      <View className="bg-white/20 p-3 rounded-full mb-2">
+                        <Ionicons name="water" size={24} color="white" />
+                      </View>
+                      <Text className="text-white font-semibold text-sm text-center">
+                        Water Plant
+                      </Text>
+                    </>
+                  )}
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  className="w-[48%] items-center justify-center rounded-2xl"
+                  style={{
+                    backgroundColor: colors.success,
+                    minHeight: 96,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    shadowColor: colors.success,
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.15,
+                    shadowRadius: 6,
+                    elevation: 4,
+                    paddingVertical: 16,
+                    paddingHorizontal: 12,
+                  }}
+                  onPress={handleFertilizePlant}
+                  disabled={fertilizing}
+                  activeOpacity={0.85}
+                >
+                  {fertilizing ? (
+                    <ActivityIndicator color="white" />
+                  ) : (
+                    <>
+                      <View className="bg-white/20 p-3 rounded-full mb-2">
+                        <Ionicons name="leaf" size={24} color="white" />
+                      </View>
+                      <Text className="text-white font-semibold text-sm text-center">
+                        Fertilize Plant
+                      </Text>
+                    </>
                   )}
                 </TouchableOpacity>
               </View>
+            </View>
+          </View>
+        </View>
 
-              {/* Fertilizing */}
-              {plant.nextFertilizing && (
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-row items-center flex-1">
-                    <View
-                      className="w-12 h-12 rounded-full items-center justify-center mr-3"
-                      style={{ backgroundColor: colors.warning + "20" }}
+        {/* Health Status Card */}
+        <View className="mx-6 mt-4">
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-3">
+                <Ionicons
+                  name={getHealthStatusIcon(plant?.healthStatus || "")}
+                  size={18}
+                  color={getHealthStatusColor(plant?.healthStatus || "")}
+                />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Health Status
+                </Text>
+              </View>
+
+              <View className="flex-row items-center mb-2">
+                <View
+                  className="w-3 h-3 rounded-full mr-2"
+                  style={{
+                    backgroundColor: getHealthStatusColor(
+                      plant?.healthStatus || ""
+                    ),
+                  }}
+                />
+                <Text
+                  className="text-base font-medium"
+                  style={{
+                    color: getHealthStatusColor(plant?.healthStatus || ""),
+                  }}
+                >
+                  {plant?.healthStatus === "healthy"
+                    ? "Healthy"
+                    : plant?.healthStatus === "needs-care"
+                    ? "Needs Care"
+                    : "Sick"}
+                </Text>
+              </View>
+
+              {plant?.description && (
+                <Text
+                  className="text-sm mt-2"
+                  style={{ color: colors.textSecondary }}
+                >
+                  {plant.description}
+                </Text>
+              )}
+            </View>
+          </View>
+        </View>
+
+        {/* Care Schedule Card */}
+        <View className="mx-6 mt-4">
+          <View
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
+          >
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-3">
+                <Ionicons name="calendar" size={18} color={colors.primary} />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Care Schedule
+                </Text>
+              </View>
+
+              <View className="space-y-4">
+                {/* Watering Schedule */}
+                <View>
+                  <View className="flex-row items-center mb-2">
+                    <Ionicons name="water" size={16} color={colors.primary} />
+                    <Text
+                      className="text-sm font-semibold ml-2"
+                      style={{ color: colors.text }}
                     >
-                      <Ionicons name="leaf" size={24} color={colors.warning} />
-                    </View>
-                    <View className="flex-1">
+                      Watering Schedule
+                    </Text>
+                  </View>
+                  <Text className="text-base" style={{ color: colors.text }}>
+                    Every {plant?.wateringFrequency} days
+                  </Text>
+                  <Text
+                    className="text-sm mt-1"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Next: {getDaysUntil(plant?.nextWatering || "")}
+                  </Text>
+                  <Text
+                    className="text-sm"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Last: {formatDate(plant?.lastWatered || "")}
+                  </Text>
+                </View>
+
+                {/* Fertilizing Schedule */}
+                {plant?.fertilizingFrequency && (
+                  <View>
+                    <View className="flex-row items-center mb-2">
+                      <Ionicons name="leaf" size={16} color={colors.success} />
                       <Text
-                        className="font-semibold"
+                        className="text-sm font-semibold ml-2"
                         style={{ color: colors.text }}
                       >
-                        Fertilizing
+                        Fertilizing Schedule
                       </Text>
+                    </View>
+                    <Text className="text-base" style={{ color: colors.text }}>
+                      Every {plant.fertilizingFrequency} days
+                    </Text>
+                    {plant.nextFertilizing && (
                       <Text
-                        className="text-sm"
+                        className="text-sm mt-1"
                         style={{ color: colors.textSecondary }}
                       >
                         Next: {getDaysUntil(plant.nextFertilizing)}
                       </Text>
-                      {plant.lastFertilized && (
-                        <Text
-                          className="text-xs"
-                          style={{ color: colors.textMuted }}
-                        >
-                          Last: {formatDate(plant.lastFertilized)}
-                        </Text>
-                      )}
-                    </View>
-                  </View>
-                  <TouchableOpacity
-                    onPress={handleFertilizePlant}
-                    disabled={fertilizing}
-                    className="px-4 py-2 rounded-lg"
-                    style={{
-                      backgroundColor: fertilizing
-                        ? colors.textMuted
-                        : colors.warning,
-                    }}
-                  >
-                    {fertilizing ? (
-                      <ActivityIndicator color="white" size="small" />
-                    ) : (
-                      <Text className="text-white font-semibold">
-                        Fertilize
+                    )}
+                    {plant.lastFertilized && (
+                      <Text
+                        className="text-sm"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        Last: {formatDate(plant.lastFertilized)}
                       </Text>
                     )}
-                  </TouchableOpacity>
-                </View>
-              )}
+                  </View>
+                )}
+              </View>
             </View>
           </View>
+        </View>
 
-          {/* Care Instructions */}
-          {plant.careInstructions && (
+        {/* Care Instructions Card */}
+        {plant?.careInstructions && (
+          <View className="mx-6 mt-4">
             <View
-              className="p-4 rounded-xl mb-6"
-              style={{ backgroundColor: colors.surface }}
+              className="rounded-2xl shadow-sm border overflow-hidden"
+              style={{
+                backgroundColor: colors.surface,
+                borderColor: colors.border,
+              }}
             >
-              <Text
-                className="text-lg font-bold mb-4"
-                style={{ color: colors.text }}
-              >
-                Care Instructions
-              </Text>
-
-              <View className="space-y-3">
-                <View className="flex-row items-start">
+              <View className="px-4 py-4">
+                <View className="flex-row items-center mb-3">
                   <Ionicons
-                    name="water"
-                    size={16}
+                    name="information"
+                    size={18}
                     color={colors.primary}
-                    style={{ marginTop: 2, marginRight: 8 }}
                   />
-                  <View className="flex-1">
+                  <Text
+                    className="text-base font-semibold ml-2"
+                    style={{ color: colors.text }}
+                  >
+                    Care Instructions
+                  </Text>
+                </View>
+
+                <View className="space-y-4">
+                  <View className="flex-row items-center">
+                    <View className="w-24">
+                      <Text
+                        className="text-sm font-semibold"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        💧 Watering
+                      </Text>
+                    </View>
                     <Text
-                      className="font-semibold text-sm"
+                      className="text-base flex-1"
                       style={{ color: colors.text }}
-                    >
-                      Watering
-                    </Text>
-                    <Text
-                      className="text-sm"
-                      style={{ color: colors.textSecondary }}
                     >
                       {plant.careInstructions.watering}
                     </Text>
                   </View>
-                </View>
 
-                <View className="flex-row items-start">
-                  <Ionicons
-                    name="sunny"
-                    size={16}
-                    color={colors.warning}
-                    style={{ marginTop: 2, marginRight: 8 }}
-                  />
-                  <View className="flex-1">
+                  <View className="flex-row items-center">
+                    <View className="w-24">
+                      <Text
+                        className="text-sm font-semibold"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        ☀️ Light
+                      </Text>
+                    </View>
                     <Text
-                      className="font-semibold text-sm"
+                      className="text-base flex-1"
                       style={{ color: colors.text }}
-                    >
-                      Light
-                    </Text>
-                    <Text
-                      className="text-sm"
-                      style={{ color: colors.textSecondary }}
                     >
                       {plant.careInstructions.light}
                     </Text>
                   </View>
-                </View>
 
-                <View className="flex-row items-start">
-                  <Ionicons
-                    name="thermometer"
-                    size={16}
-                    color={colors.error}
-                    style={{ marginTop: 2, marginRight: 8 }}
-                  />
-                  <View className="flex-1">
+                  <View className="flex-row items-center">
+                    <View className="w-24">
+                      <Text
+                        className="text-sm font-semibold"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        🌡️ Temperature
+                      </Text>
+                    </View>
                     <Text
-                      className="font-semibold text-sm"
+                      className="text-base flex-1"
                       style={{ color: colors.text }}
-                    >
-                      Temperature
-                    </Text>
-                    <Text
-                      className="text-sm"
-                      style={{ color: colors.textSecondary }}
                     >
                       {plant.careInstructions.temperature}
                     </Text>
                   </View>
-                </View>
 
-                <View className="flex-row items-start">
-                  <Ionicons
-                    name="cloud"
-                    size={16}
-                    color={colors.textSecondary}
-                    style={{ marginTop: 2, marginRight: 8 }}
-                  />
-                  <View className="flex-1">
+                  <View className="flex-row items-center">
+                    <View className="w-24">
+                      <Text
+                        className="text-sm font-semibold"
+                        style={{ color: colors.textSecondary }}
+                      >
+                        💨 Humidity
+                      </Text>
+                    </View>
                     <Text
-                      className="font-semibold text-sm"
+                      className="text-base flex-1"
                       style={{ color: colors.text }}
-                    >
-                      Humidity
-                    </Text>
-                    <Text
-                      className="text-sm"
-                      style={{ color: colors.textSecondary }}
                     >
                       {plant.careInstructions.humidity}
                     </Text>
@@ -710,49 +806,85 @@ export default function PlantDetailsScreen() {
                 </View>
               </View>
             </View>
-          )}
+          </View>
+        )}
 
-          {/* Plant Info */}
+        {/* Plant Information Card */}
+        <View className="mx-6 mt-4 mb-8">
           <View
-            className="p-4 rounded-xl mb-6"
-            style={{ backgroundColor: colors.surface }}
+            className="rounded-2xl shadow-sm border overflow-hidden"
+            style={{
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+            }}
           >
-            <Text
-              className="text-lg font-bold mb-4"
-              style={{ color: colors.text }}
-            >
-              Plant Information
-            </Text>
-
-            <View className="space-y-3">
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="location"
-                  size={16}
-                  color={colors.textSecondary}
-                  style={{ marginRight: 8 }}
-                />
+            <View className="px-4 py-4">
+              <View className="flex-row items-center mb-3">
+                <Ionicons name="leaf" size={18} color={colors.primary} />
                 <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
                 >
-                  Location: {plant.location}
+                  Plant Information
                 </Text>
               </View>
 
-              <View className="flex-row items-center">
-                <Ionicons
-                  name="leaf"
-                  size={16}
-                  color={colors.textSecondary}
-                  style={{ marginRight: 8 }}
-                />
-                <Text
-                  className="text-sm"
-                  style={{ color: colors.textSecondary }}
-                >
-                  Species: {plant.species}
-                </Text>
+              <View className="space-y-4">
+                <View className="flex-row items-center">
+                  <View className="w-24">
+                    <Text
+                      className="text-sm font-semibold"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Category
+                    </Text>
+                  </View>
+                  <View
+                    className="px-3 py-1 rounded-full"
+                    style={{ backgroundColor: colors.primaryLight }}
+                  >
+                    <Text
+                      className="text-sm font-medium"
+                      style={{ color: colors.primary }}
+                    >
+                      {plant?.category || "Indoor"}
+                    </Text>
+                  </View>
+                </View>
+
+                <View className="flex-row items-center">
+                  <View className="w-24">
+                    <Text
+                      className="text-sm font-semibold"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Location
+                    </Text>
+                  </View>
+                  <Text
+                    className="text-base flex-1"
+                    style={{ color: colors.text }}
+                  >
+                    {plant?.location}
+                  </Text>
+                </View>
+
+                <View className="flex-row items-center">
+                  <View className="w-24">
+                    <Text
+                      className="text-sm font-semibold"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Species
+                    </Text>
+                  </View>
+                  <Text
+                    className="text-base flex-1"
+                    style={{ color: colors.text }}
+                  >
+                    {plant?.species}
+                  </Text>
+                </View>
               </View>
             </View>
           </View>
@@ -770,20 +902,40 @@ export default function PlantDetailsScreen() {
         <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }}>
           {/* Header */}
           <View
-            className="flex-row items-center justify-between p-4 border-b"
-            style={{ borderBottomColor: colors.border }}
+            style={{
+              backgroundColor: colors.surface,
+              borderBottomColor: colors.border,
+              paddingTop: 50,
+            }}
+            className="border-b"
           >
-            <TouchableOpacity
-              onPress={handleCloseEditModal}
-              className="p-2 rounded-full"
-              style={{ backgroundColor: colors.surfaceSecondary }}
-            >
-              <Ionicons name="close" size={24} color={colors.text} />
-            </TouchableOpacity>
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
-              Edit Plant
-            </Text>
-            <View style={{ width: 40 }} />
+            <View className="px-4 py-3">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-row items-center flex-1">
+                  <TouchableOpacity
+                    onPress={handleCloseEditModal}
+                    className="p-2 rounded-full mr-3"
+                    style={{ backgroundColor: colors.surfaceSecondary }}
+                  >
+                    <Ionicons name="close" size={20} color={colors.text} />
+                  </TouchableOpacity>
+                  <View className="flex-1">
+                    <Text
+                      className="text-base font-semibold"
+                      style={{ color: colors.text }}
+                    >
+                      Edit Plant
+                    </Text>
+                    <Text
+                      className="text-xs mt-0.5"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Update plant details and care instructions
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
           </View>
 
           {/* Content */}
@@ -796,167 +948,289 @@ export default function PlantDetailsScreen() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={{ paddingBottom: 100 }}
             >
-              {/* Form Content */}
-              <View className="p-6">
-                {/* Basic Information */}
-                <View className="mb-6">
-                  <Text
-                    className="text-lg font-bold mb-4"
-                    style={{ color: colors.text }}
-                  >
-                    Basic Information
-                  </Text>
-
-                  {renderFormField(
-                    "Plant Name *",
-                    formData.name,
-                    (text) => setFormData({ ...formData, name: text }),
-                    "Enter plant name"
-                  )}
-
-                  {renderFormField(
-                    "Species *",
-                    formData.species,
-                    (text) => setFormData({ ...formData, species: text }),
-                    "Enter plant species"
-                  )}
-
-                  {renderFormField(
-                    "Location",
-                    formData.location,
-                    (text) => setFormData({ ...formData, location: text }),
-                    "e.g., Living room, Garden, Balcony"
-                  )}
-
-                  {renderFormField(
-                    "Description",
-                    formData.description,
-                    (text) => setFormData({ ...formData, description: text }),
-                    "Add a description about your plant",
-                    true
-                  )}
-                </View>
-
-                {/* Care Schedule */}
-                <View className="mb-6">
-                  <Text
-                    className="text-lg font-bold mb-4"
-                    style={{ color: colors.text }}
-                  >
-                    Care Schedule
-                  </Text>
-
-                  <View className="flex-row space-x-3">
-                    <View className="flex-1">
-                      {renderFormField(
-                        "Watering (days)",
-                        formData.wateringFrequency,
-                        (text) =>
-                          setFormData({
-                            ...formData,
-                            wateringFrequency: text,
-                          }),
-                        "7",
-                        false,
-                        "numeric"
-                      )}
+              {/* Basic Information Card */}
+              <View className="mx-6 mt-4">
+                <View
+                  className="rounded-2xl shadow-sm border overflow-hidden"
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  }}
+                >
+                  <View className="px-4 py-4">
+                    <View className="flex-row items-center mb-3">
+                      <Ionicons
+                        name="information"
+                        size={18}
+                        color={colors.primary}
+                      />
+                      <Text
+                        className="text-base font-semibold ml-2"
+                        style={{ color: colors.text }}
+                      >
+                        Basic Information
+                      </Text>
                     </View>
-                    <View className="flex-1">
-                      {renderFormField(
-                        "Fertilizing (days)",
-                        formData.fertilizingFrequency,
-                        (text) =>
-                          setFormData({
-                            ...formData,
-                            fertilizingFrequency: text,
-                          }),
-                        "30",
-                        false,
-                        "numeric"
-                      )}
+
+                    {renderFormField(
+                      "Plant Name *",
+                      formData.name,
+                      (text) => setFormData({ ...formData, name: text }),
+                      "Enter plant name"
+                    )}
+
+                    {renderFormField(
+                      "Species *",
+                      formData.species,
+                      (text) => setFormData({ ...formData, species: text }),
+                      "Enter plant species"
+                    )}
+
+                    {/* Category Selection */}
+                    <View className="mb-4">
+                      <Text
+                        className="text-sm font-semibold mb-2"
+                        style={{ color: colors.text }}
+                      >
+                        Category *
+                      </Text>
+                      <View className="flex-row flex-wrap -m-1">
+                        {[
+                          "Indoor",
+                          "Outdoor",
+                          "Succulent",
+                          "Herb",
+                          "Flower",
+                          "Tree",
+                          "Other",
+                        ].map((cat) => (
+                          <TouchableOpacity
+                            key={cat}
+                            onPress={() =>
+                              setFormData({ ...formData, category: cat as any })
+                            }
+                            className={`m-1 px-4 py-2 rounded-full border ${
+                              formData.category === cat ? "border-2" : "border"
+                            }`}
+                            style={{
+                              backgroundColor:
+                                formData.category === cat
+                                  ? colors.primaryLight
+                                  : colors.surfaceSecondary,
+                              borderColor:
+                                formData.category === cat
+                                  ? colors.primary
+                                  : colors.border,
+                            }}
+                          >
+                            <Text
+                              style={{
+                                color:
+                                  formData.category === cat
+                                    ? colors.primary
+                                    : colors.textSecondary,
+                                fontWeight:
+                                  formData.category === cat ? "600" : "normal",
+                              }}
+                            >
+                              {cat}
+                            </Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+
+                    {renderFormField(
+                      "Location",
+                      formData.location,
+                      (text) => setFormData({ ...formData, location: text }),
+                      "e.g., Living room, Garden, Balcony"
+                    )}
+
+                    {renderFormField(
+                      "Description",
+                      formData.description,
+                      (text) => setFormData({ ...formData, description: text }),
+                      "Add a description about your plant",
+                      true
+                    )}
+                  </View>
+                </View>
+              </View>
+
+              {/* Care Schedule Card */}
+              <View className="mx-6 mt-4">
+                <View
+                  className="rounded-2xl shadow-sm border overflow-hidden"
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  }}
+                >
+                  <View className="px-4 py-4">
+                    <View className="flex-row items-center mb-3">
+                      <Ionicons
+                        name="calendar"
+                        size={18}
+                        color={colors.primary}
+                      />
+                      <Text
+                        className="text-base font-semibold ml-2"
+                        style={{ color: colors.text }}
+                      >
+                        Care Schedule
+                      </Text>
+                    </View>
+
+                    <View className="flex-row space-x-3">
+                      <View className="flex-1">
+                        {renderFormField(
+                          "Watering (days)",
+                          formData.wateringFrequency,
+                          (text) =>
+                            setFormData({
+                              ...formData,
+                              wateringFrequency: text,
+                            }),
+                          "7",
+                          false,
+                          "numeric"
+                        )}
+                      </View>
+                      <View className="flex-1">
+                        {renderFormField(
+                          "Fertilizing (days)",
+                          formData.fertilizingFrequency,
+                          (text) =>
+                            setFormData({
+                              ...formData,
+                              fertilizingFrequency: text,
+                            }),
+                          "30",
+                          false,
+                          "numeric"
+                        )}
+                      </View>
                     </View>
                   </View>
                 </View>
+              </View>
 
-                {/* Care Instructions */}
-                <View className="mb-6">
-                  <Text
-                    className="text-lg font-bold mb-4"
-                    style={{ color: colors.text }}
-                  >
-                    Care Instructions
-                  </Text>
+              {/* Care Instructions Card */}
+              <View className="mx-6 mt-4">
+                <View
+                  className="rounded-2xl shadow-sm border overflow-hidden"
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  }}
+                >
+                  <View className="px-4 py-4">
+                    <View className="flex-row items-center mb-3">
+                      <Ionicons name="water" size={18} color={colors.primary} />
+                      <Text
+                        className="text-base font-semibold ml-2"
+                        style={{ color: colors.text }}
+                      >
+                        Care Instructions
+                      </Text>
+                    </View>
 
-                  {renderFormField(
-                    "Watering Instructions",
-                    formData.careInstructions.watering,
-                    (text) =>
-                      setFormData({
-                        ...formData,
-                        careInstructions: {
-                          ...formData.careInstructions,
-                          watering: text,
-                        },
-                      }),
-                    "How often and how much to water",
-                    true
-                  )}
+                    {renderFormField(
+                      "Watering Instructions",
+                      formData.careInstructions.watering,
+                      (text) =>
+                        setFormData({
+                          ...formData,
+                          careInstructions: {
+                            ...formData.careInstructions,
+                            watering: text,
+                          },
+                        }),
+                      "How often and how much to water",
+                      true
+                    )}
 
-                  {renderFormField(
-                    "Light Requirements",
-                    formData.careInstructions.light,
-                    (text) =>
-                      setFormData({
-                        ...formData,
-                        careInstructions: {
-                          ...formData.careInstructions,
-                          light: text,
-                        },
-                      }),
-                    "Light conditions needed",
-                    true
-                  )}
+                    {renderFormField(
+                      "Light Requirements",
+                      formData.careInstructions.light,
+                      (text) =>
+                        setFormData({
+                          ...formData,
+                          careInstructions: {
+                            ...formData.careInstructions,
+                            light: text,
+                          },
+                        }),
+                      "Light conditions needed",
+                      true
+                    )}
 
-                  {renderFormField(
-                    "Temperature",
-                    formData.careInstructions.temperature,
-                    (text) =>
-                      setFormData({
-                        ...formData,
-                        careInstructions: {
-                          ...formData.careInstructions,
-                          temperature: text,
-                        },
-                      }),
-                    "Optimal temperature range",
-                    true
-                  )}
+                    {renderFormField(
+                      "Temperature",
+                      formData.careInstructions.temperature,
+                      (text) =>
+                        setFormData({
+                          ...formData,
+                          careInstructions: {
+                            ...formData.careInstructions,
+                            temperature: text,
+                          },
+                        }),
+                      "Optimal temperature range",
+                      true
+                    )}
 
-                  {renderFormField(
-                    "Humidity",
-                    formData.careInstructions.humidity,
-                    (text) =>
-                      setFormData({
-                        ...formData,
-                        careInstructions: {
-                          ...formData.careInstructions,
-                          humidity: text,
-                        },
-                      }),
-                    "Humidity requirements",
-                    true
-                  )}
+                    {renderFormField(
+                      "Humidity",
+                      formData.careInstructions.humidity,
+                      (text) =>
+                        setFormData({
+                          ...formData,
+                          careInstructions: {
+                            ...formData.careInstructions,
+                            humidity: text,
+                          },
+                        }),
+                      "Humidity requirements",
+                      true
+                    )}
+                  </View>
                 </View>
+              </View>
 
-                {/* Notes */}
-                <View className="mb-8">
-                  {renderFormField(
-                    "Notes",
-                    formData.notes,
-                    (text) => setFormData({ ...formData, notes: text }),
-                    "Add any additional notes about your plant",
-                    true
-                  )}
+              {/* Notes Card */}
+              <View className="mx-6 mt-4 mb-8">
+                <View
+                  className="rounded-2xl shadow-sm border overflow-hidden"
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  }}
+                >
+                  <View className="px-4 py-4">
+                    <View className="flex-row items-center mb-3">
+                      <Ionicons
+                        name="document-text"
+                        size={18}
+                        color={colors.primary}
+                      />
+                      <Text
+                        className="text-base font-semibold ml-2"
+                        style={{ color: colors.text }}
+                      >
+                        Notes
+                      </Text>
+                    </View>
+
+                    {renderFormField(
+                      "Notes",
+                      formData.notes,
+                      (text) => setFormData({ ...formData, notes: text }),
+                      "Add any additional notes about your plant",
+                      true
+                    )}
+                  </View>
                 </View>
               </View>
             </ScrollView>

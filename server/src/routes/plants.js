@@ -134,6 +134,7 @@ router.post("/", protect, async (req, res) => {
       name,
       species,
       location,
+      category,
       wateringFrequency,
       fertilizingFrequency,
       notes,
@@ -159,6 +160,7 @@ router.post("/", protect, async (req, res) => {
       name,
       species,
       location: location || "",
+      category: category || "Indoor",
       wateringFrequency: wateringFrequency || 7,
       fertilizingFrequency: fertilizingFrequency || 30,
       notes: notes || "",
@@ -407,10 +409,10 @@ router.get("/tasks/today", protect, async (req, res) => {
 
       // Check watering tasks (due today or overdue)
       if (nextWatering < tomorrow) {
-        const isOverdue = nextWatering < today;
+        const isOverdue = nextWatering < now;
         const daysOverdue = isOverdue
           ? Math.floor(
-              (today.getTime() - nextWatering.getTime()) / (1000 * 60 * 60 * 24)
+              (now.getTime() - nextWatering.getTime()) / (1000 * 60 * 60 * 24)
             )
           : 0;
 
@@ -429,10 +431,10 @@ router.get("/tasks/today", protect, async (req, res) => {
 
       // Check fertilizing tasks (due today or overdue)
       if (nextFertilizing && nextFertilizing < tomorrow) {
-        const isOverdue = nextFertilizing < today;
+        const isOverdue = nextFertilizing < now;
         const daysOverdue = isOverdue
           ? Math.floor(
-              (today.getTime() - nextFertilizing.getTime()) /
+              (now.getTime() - nextFertilizing.getTime()) /
                 (1000 * 60 * 60 * 24)
             )
           : 0;

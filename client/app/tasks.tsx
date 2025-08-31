@@ -199,108 +199,148 @@ export default function TasksScreen() {
   };
 
   const renderTaskItem = ({ item }: { item: Task }) => (
-    <View
-      className="mb-3 p-4 rounded-lg border"
-      style={{
-        backgroundColor: colors.surface,
-        borderColor: colors.border,
-        borderLeftWidth: 4,
-        borderLeftColor: getPriorityColor(item.priority),
-      }}
-    >
-      <View className="flex-row items-start justify-between">
-        <View className="flex-1">
-          <View className="flex-row items-center mb-2">
-            <View
-              className="w-8 h-8 rounded-full items-center justify-center mr-3"
-              style={{ backgroundColor: colors.primaryLight }}
-            >
-              <Ionicons
-                name={getCategoryIcon(item.category) as any}
-                size={16}
-                color={colors.primary}
-              />
-            </View>
+    <View className="mx-6 mt-4">
+      <View
+        className="rounded-2xl shadow-sm border overflow-hidden"
+        style={{
+          backgroundColor: colors.surface,
+          borderColor: colors.border,
+          borderLeftWidth: 4,
+          borderLeftColor: getPriorityColor(item.priority),
+        }}
+      >
+        <View className="px-4 py-4">
+          <View className="flex-row items-start justify-between">
             <View className="flex-1">
-              <Text
-                className="text-base font-semibold"
-                style={{ color: colors.text }}
-                numberOfLines={1}
-              >
-                {item.title}
-              </Text>
-              <Text className="text-sm" style={{ color: colors.textSecondary }}>
-                {item.category} • {item.priority}
-              </Text>
-            </View>
-          </View>
-
-          {item.description && (
-            <Text
-              className="text-sm mb-2"
-              style={{ color: colors.textSecondary }}
-              numberOfLines={2}
-            >
-              {item.description}
-            </Text>
-          )}
-
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center">
-              <View
-                className="px-2 py-1 rounded-full mr-2"
-                style={{ backgroundColor: getStatusColor(item.status) + "20" }}
-              >
-                <Text
-                  className="text-xs font-medium"
-                  style={{ color: getStatusColor(item.status) }}
+              <View className="flex-row items-center mb-3">
+                <View
+                  className="w-10 h-10 rounded-full items-center justify-center mr-3"
+                  style={{ backgroundColor: colors.primaryLight }}
                 >
-                  {item.status}
+                  <Ionicons
+                    name={getCategoryIcon(item.category) as any}
+                    size={20}
+                    color={colors.primary}
+                  />
+                </View>
+                <View className="flex-1">
+                  <Text
+                    className="text-base font-semibold"
+                    style={{ color: colors.text }}
+                    numberOfLines={1}
+                  >
+                    {item.title}
+                  </Text>
+                  <Text className="text-sm" style={{ color: colors.textSecondary }}>
+                    {item.category.charAt(0).toUpperCase() + item.category.slice(1)} • {item.priority.charAt(0).toUpperCase() + item.priority.slice(1)}
+                  </Text>
+                </View>
+              </View>
+
+              {item.description && (
+                <Text
+                  className="text-sm mb-3"
+                  style={{ color: colors.textSecondary }}
+                  numberOfLines={2}
+                >
+                  {item.description}
+                </Text>
+              )}
+
+              <View className="flex-row items-center justify-between mb-3">
+                <View className="flex-row items-center">
+                  <View
+                    className="px-3 py-1.5 rounded-full mr-2"
+                    style={{ backgroundColor: getStatusColor(item.status) + "20" }}
+                  >
+                    <Text
+                      className="text-xs font-medium"
+                      style={{ color: getStatusColor(item.status) }}
+                    >
+                      {item.status.charAt(0).toUpperCase() + item.status.slice(1)}
+                    </Text>
+                  </View>
+                  {item.isOverdue && (
+                    <View
+                      className="px-3 py-1.5 rounded-full"
+                      style={{ backgroundColor: colors.error + "20" }}
+                    >
+                      <Text
+                        className="text-xs font-medium"
+                        style={{ color: colors.error }}
+                      >
+                        Overdue
+                      </Text>
+                    </View>
+                  )}
+                </View>
+                <Text className="text-sm" style={{ color: colors.textSecondary }}>
+                  Due: {new Date(item.dueDate).toLocaleDateString()}
                 </Text>
               </View>
-              {item.isOverdue && (
+
+              {item.plantId && (
                 <View
-                  className="px-2 py-1 rounded-full"
-                  style={{ backgroundColor: "#FEF2F2" }}
+                  className="flex-row items-center p-3 rounded-xl"
+                  style={{ backgroundColor: colors.primaryLight + "20" }}
                 >
-                  <Text className="text-xs font-medium text-red-600">
-                    Overdue
-                  </Text>
+                  <View
+                    className="w-8 h-8 rounded-full items-center justify-center mr-2"
+                    style={{ backgroundColor: colors.primaryLight }}
+                  >
+                    <Ionicons name="leaf" size={16} color={colors.primary} />
+                  </View>
+                  <View>
+                    <Text
+                      className="text-sm font-medium"
+                      style={{ color: colors.text }}
+                    >
+                      {item.plantId.name}
+                    </Text>
+                    <Text
+                      className="text-xs"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      {item.plantId.species}
+                    </Text>
+                  </View>
                 </View>
               )}
             </View>
-            <Text className="text-sm" style={{ color: colors.textSecondary }}>
-              Due: {new Date(item.dueDate).toLocaleDateString()}
-            </Text>
-          </View>
 
-          {item.plantId && (
-            <View className="flex-row items-center mt-2">
-              <Ionicons name="leaf" size={14} color={colors.primary} />
-              <Text className="text-sm ml-1" style={{ color: colors.primary }}>
-                {item.plantId.name}
-              </Text>
+            <View className="flex-row items-center ml-3">
+              {item.status === "pending" && (
+                <TouchableOpacity
+                  className="p-2 rounded-full mr-2"
+                  style={{
+                    backgroundColor: colors.success,
+                    shadowColor: colors.success,
+                    shadowOffset: { width: 0, height: 2 },
+                    shadowOpacity: 0.2,
+                    shadowRadius: 4,
+                    elevation: 4,
+                  }}
+                  onPress={() => handleCompleteTask(item._id)}
+                >
+                  <Ionicons name="checkmark" size={18} color="white" />
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                className="p-2 rounded-full"
+                style={{
+                  backgroundColor: colors.error + "20",
+                  shadowColor: colors.error,
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.2,
+                  shadowRadius: 4,
+                  elevation: 4,
+                }}
+                onPress={() => handleDeleteTask(item._id)}
+              >
+                <Ionicons name="trash" size={18} color={colors.error} />
+              </TouchableOpacity>
             </View>
-          )}
-        </View>
-
-        <View className="flex-row items-center ml-3">
-          {item.status === "pending" && (
-            <TouchableOpacity
-              className="p-2 rounded-full mr-2"
-              style={{ backgroundColor: colors.success }}
-              onPress={() => handleCompleteTask(item._id)}
-            >
-              <Ionicons name="checkmark" size={16} color="white" />
-            </TouchableOpacity>
-          )}
-          <TouchableOpacity
-            className="p-2 rounded-full"
-            style={{ backgroundColor: colors.error + "20" }}
-            onPress={() => handleDeleteTask(item._id)}
-          >
-            <Ionicons name="trash" size={16} color={colors.error} />
-          </TouchableOpacity>
+          </View>
         </View>
       </View>
     </View>
@@ -310,206 +350,250 @@ export default function TasksScreen() {
     <View className="flex-1" style={{ backgroundColor: colors.background }}>
       {/* Header */}
       <View
-        className="flex-row items-center justify-between p-4 border-b"
         style={{
           backgroundColor: colors.surface,
           borderBottomColor: colors.border,
           paddingTop: 50,
         }}
+        className="border-b"
       >
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color={colors.text} />
-        </TouchableOpacity>
-        <Text className="text-lg font-semibold" style={{ color: colors.text }}>
-          All Tasks
-        </Text>
-        <TouchableOpacity
-          onPress={() => setShowCreateModal(true)}
-          style={{ backgroundColor: colors.primary }}
-          className="p-2 rounded-full"
-        >
-          <Ionicons name="add" size={20} color="white" />
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView
-        className="flex-1"
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-      >
-        <View className="p-4">
-          {/* Search Bar */}
-          <View className="mb-4">
-            <View
-              className="flex-row items-center p-3 rounded-lg border"
-              style={{
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-              }}
-            >
-              <Ionicons name="search" size={20} color={colors.textSecondary} />
-              <TextInput
-                className="flex-1 ml-3"
-                placeholder="Search tasks..."
-                placeholderTextColor={colors.textSecondary}
-                value={searchQuery}
-                onChangeText={setSearchQuery}
-                onSubmitEditing={loadTasks}
-                style={{ color: colors.text }}
-              />
-            </View>
-          </View>
-
-          {/* Filters */}
-          <View className="mb-4">
-            <Text
-              className="text-base font-semibold mb-2"
-              style={{ color: colors.text }}
-            >
-              Filters
-            </Text>
-
-            {/* Category Filter */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              className="mb-3"
-            >
-              {[
-                "all",
-                "watering",
-                "fertilizing",
-                "pruning",
-                "repotting",
-                "pest-control",
-                "harvesting",
-                "planting",
-                "maintenance",
-                "other",
-              ].map((cat) => (
-                <TouchableOpacity
-                  key={cat}
-                  className={`mr-2 px-3 py-2 rounded-full border ${
-                    selectedCategory === cat ? "" : ""
-                  }`}
-                  style={{
-                    backgroundColor:
-                      selectedCategory === cat
-                        ? colors.primary
-                        : colors.surface,
-                    borderColor: colors.border,
-                  }}
-                  onPress={() => setSelectedCategory(cat)}
+        <View className="px-4 py-3">
+          <View className="flex-row items-center justify-between">
+            <View className="flex-row items-center flex-1">
+              <View
+                className="w-8 h-8 rounded-full items-center justify-center mr-3"
+                style={{ backgroundColor: colors.primaryLight }}
+              >
+                <Ionicons name="list" size={18} color={colors.primary} />
+              </View>
+              <View className="flex-1">
+                <Text
+                  className="text-base font-semibold"
+                  style={{ color: colors.text }}
                 >
-                  <Text
-                    className="text-sm font-medium"
-                    style={{
-                      color:
-                        selectedCategory === cat
-                          ? "white"
-                          : colors.textSecondary,
-                    }}
-                  >
-                    {cat === "all"
-                      ? "All"
-                      : cat.charAt(0).toUpperCase() + cat.slice(1)}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-
-            {/* Status Filter */}
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              className="mb-3"
-            >
-              {["all", "pending", "in-progress", "completed", "cancelled"].map(
-                (status) => (
-                  <TouchableOpacity
-                    key={status}
-                    className={`mr-2 px-3 py-2 rounded-full border ${
-                      selectedStatus === status ? "" : ""
-                    }`}
-                    style={{
-                      backgroundColor:
-                        selectedStatus === status
-                          ? getStatusColor(status)
-                          : colors.surface,
-                      borderColor: colors.border,
-                    }}
-                    onPress={() => setSelectedStatus(status)}
-                  >
-                    <Text
-                      className="text-sm font-medium"
-                      style={{
-                        color:
-                          selectedStatus === status
-                            ? "white"
-                            : colors.textSecondary,
-                      }}
-                    >
-                      {status === "all"
-                        ? "All"
-                        : status.charAt(0).toUpperCase() + status.slice(1)}
-                    </Text>
-                  </TouchableOpacity>
-                )
-              )}
-            </ScrollView>
-
-            {/* Apply Filters Button */}
+                  Tasks
+                </Text>
+                <Text
+                  className="text-xs mt-0.5"
+                  style={{ color: colors.textSecondary }}
+                >
+                  Manage your plant care tasks
+                </Text>
+              </View>
+            </View>
             <TouchableOpacity
-              className="p-3 rounded-lg"
+              onPress={() => setShowCreateModal(true)}
+              className="p-2 rounded-full"
               style={{ backgroundColor: colors.primary }}
-              onPress={loadTasks}
             >
-              <Text className="text-white text-center font-medium">
-                Apply Filters
-              </Text>
+              <Ionicons name="add" size={18} color="white" />
             </TouchableOpacity>
           </View>
+        </View>
+      </View>
 
-          {/* Tasks List */}
-          {loading ? (
+      <FlatList
+        data={tasks}
+        renderItem={renderTaskItem}
+        keyExtractor={(item) => item._id}
+        contentContainerStyle={{ paddingBottom: 32 }}
+        ListHeaderComponent={
+          <View>
+            {/* Search & Filters Card */}
+            <View className="mx-6 mt-4">
+              <View
+                className="rounded-2xl shadow-sm border overflow-hidden"
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+              >
+                <View className="px-4 py-4">
+                  <View className="flex-row items-center mb-4">
+                    <Ionicons name="filter" size={18} color={colors.primary} />
+                    <Text
+                      className="text-base font-semibold ml-2"
+                      style={{ color: colors.text }}
+                    >
+                      Search & Filters
+                    </Text>
+                  </View>
+
+                  {/* Search Bar */}
+                  <View
+                    className="flex-row items-center p-3 rounded-xl mb-4"
+                    style={{ backgroundColor: colors.surfaceSecondary }}
+                  >
+                    <Ionicons name="search" size={18} color={colors.primary} />
+                    <TextInput
+                      className="flex-1 ml-3"
+                      placeholder="Search tasks..."
+                      placeholderTextColor={colors.textSecondary}
+                      value={searchQuery}
+                      onChangeText={setSearchQuery}
+                      style={{ color: colors.text }}
+                    />
+                  </View>
+
+                  {/* Category Filter */}
+                  <View className="mb-4">
+                    <Text
+                      className="text-sm font-medium mb-2"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Category
+                    </Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      className="mb-2"
+                    >
+                      {[
+                        "all",
+                        "watering",
+                        "fertilizing",
+                        "pruning",
+                        "repotting",
+                        "pest-control",
+                        "harvesting",
+                        "planting",
+                        "maintenance",
+                        "other",
+                      ].map((cat) => (
+                        <TouchableOpacity
+                          key={cat}
+                          className={`mr-2 px-3 py-2 rounded-full border`}
+                          style={{
+                            backgroundColor:
+                              selectedCategory === cat
+                                ? colors.primary
+                                : colors.surfaceSecondary,
+                            borderColor:
+                              selectedCategory === cat
+                                ? colors.primary
+                                : colors.border,
+                          }}
+                          onPress={() => setSelectedCategory(cat)}
+                        >
+                          <Text
+                            className="text-sm font-medium"
+                            style={{
+                              color:
+                                selectedCategory === cat
+                                  ? "white"
+                                  : colors.textSecondary,
+                            }}
+                          >
+                            {cat === "all"
+                              ? "All"
+                              : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                          </Text>
+                        </TouchableOpacity>
+                      ))}
+                    </ScrollView>
+                  </View>
+
+                  {/* Status Filter */}
+                  <View>
+                    <Text
+                      className="text-sm font-medium mb-2"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Status
+                    </Text>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                    >
+                      {["all", "pending", "in-progress", "completed", "cancelled"].map(
+                        (status) => (
+                          <TouchableOpacity
+                            key={status}
+                            className={`mr-2 px-3 py-2 rounded-full border`}
+                            style={{
+                              backgroundColor:
+                                selectedStatus === status
+                                  ? getStatusColor(status)
+                                  : colors.surfaceSecondary,
+                              borderColor:
+                                selectedStatus === status
+                                  ? getStatusColor(status)
+                                  : colors.border,
+                            }}
+                            onPress={() => setSelectedStatus(status)}
+                          >
+                            <Text
+                              className="text-sm font-medium"
+                              style={{
+                                color:
+                                  selectedStatus === status
+                                    ? "white"
+                                    : colors.textSecondary,
+                              }}
+                            >
+                              {status === "all"
+                                ? "All"
+                                : status.charAt(0).toUpperCase() + status.slice(1)}
+                            </Text>
+                          </TouchableOpacity>
+                        )
+                      )}
+                    </ScrollView>
+                  </View>
+                </View>
+              </View>
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          loading ? (
             <View className="flex-1 justify-center items-center py-8">
               <ActivityIndicator size="large" color={colors.primary} />
               <Text className="mt-4" style={{ color: colors.textSecondary }}>
                 Loading tasks...
               </Text>
             </View>
-          ) : tasks.length === 0 ? (
-            <View className="flex-1 justify-center items-center py-8">
-              <Ionicons name="list" size={64} color={colors.textSecondary} />
-              <Text
-                className="text-lg font-semibold mt-4"
-                style={{ color: colors.text }}
-              >
-                No tasks found
-              </Text>
-              <Text
-                className="text-center mt-2"
-                style={{ color: colors.textSecondary }}
-              >
-                {searchQuery ||
-                selectedCategory !== "all" ||
-                selectedStatus !== "all"
-                  ? "Try adjusting your filters"
-                  : "Create your first task to get started"}
-              </Text>
-            </View>
           ) : (
-            <FlatList
-              data={tasks}
-              renderItem={renderTaskItem}
-              keyExtractor={(item, index) => `${item._id}-${index}`}
-              showsVerticalScrollIndicator={false}
-              scrollEnabled={false}
-            />
-          )}
-        </View>
-      </ScrollView>
+            <View className="mx-6 mt-4">
+              <View
+                className="rounded-2xl shadow-sm border overflow-hidden p-8"
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+              >
+                <View className="items-center">
+                  <View
+                    className="w-16 h-16 rounded-full items-center justify-center mb-4"
+                    style={{ backgroundColor: colors.primaryLight }}
+                  >
+                    <Ionicons name="list" size={32} color={colors.primary} />
+                  </View>
+                  <Text
+                    className="text-lg font-semibold mb-2 text-center"
+                    style={{ color: colors.text }}
+                  >
+                    No tasks found
+                  </Text>
+                  <Text
+                    className="text-center"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    {searchQuery ||
+                    selectedCategory !== "all" ||
+                    selectedStatus !== "all"
+                      ? "Try adjusting your filters"
+                      : "Create your first task to get started"}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )
+        }
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      />
 
       {/* Create Task Modal */}
       <CreateTaskModal

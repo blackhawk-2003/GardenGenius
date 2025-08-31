@@ -280,194 +280,235 @@ export default function IdentifyScreen() {
         </View>
       </View>
 
-      {/* Action Buttons */}
-      <View
-        className="px-4 py-4 border-b"
-        style={{
-          backgroundColor: colors.surface,
-          borderBottomColor: colors.border,
-        }}
-      >
-        <Text className="text-lg font-bold mb-4" style={{ color: colors.text }}>
-          Identify a Plant
-        </Text>
-
-        <View className="flex-row space-x-4">
-          <TouchableOpacity
-            className="flex-1 p-4 rounded-xl items-center"
-            style={{
-              backgroundColor: colors.primary,
-              shadowColor: colors.primary,
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.2,
-              shadowRadius: 4,
-              elevation: 4,
-              minHeight: 80, // Ensure minimum touchable area
-            }}
-            onPress={() => {
-              console.log("Take Photo button pressed");
-              handleTakePhoto();
-            }}
-            activeOpacity={0.7}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} // Increase touch area
-          >
-            <View className="bg-white/20 p-2 rounded-full mb-2">
-              <Ionicons name="camera" size={24} color="white" />
+      {/* Quick Actions Card */}
+      <View className="mx-6 mt-4">
+        <View
+          className="rounded-2xl shadow-sm border overflow-hidden"
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          }}
+        >
+          <View className="px-4 py-4">
+            <View className="flex-row items-center mb-6">
+              <Ionicons name="flash" size={20} color={colors.primary} />
+              <Text
+                className="text-xl font-bold ml-2"
+                style={{ color: colors.text }}
+              >
+                Quick Actions
+              </Text>
             </View>
-            <Text className="text-white font-semibold text-center">
-              Take Photo
-            </Text>
-          </TouchableOpacity>
+            <View className="flex-row justify-between px-2">
+              <TouchableOpacity
+                className="w-[48%] items-center justify-center rounded-2xl"
+                style={{
+                  backgroundColor: colors.primary,
+                  minHeight: 96,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  shadowColor: colors.primary,
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.15,
+                  shadowRadius: 6,
+                  elevation: 4,
+                  paddingVertical: 16,
+                  paddingHorizontal: 12,
+                }}
+                onPress={() => {
+                  console.log("Take Photo button pressed");
+                  handleTakePhoto();
+                }}
+                activeOpacity={0.85}
+              >
+                <View className="bg-white/20 p-3 rounded-full mb-2">
+                  <Ionicons name="camera" size={24} color="white" />
+                </View>
+                <Text className="text-white font-semibold text-sm text-center">
+                  Take Photo
+                </Text>
+              </TouchableOpacity>
 
-          <TouchableOpacity
-            className="flex-1 p-4 rounded-xl items-center"
-            style={{
-              backgroundColor: colors.success,
-              shadowColor: colors.success,
-              shadowOffset: { width: 0, height: 2 },
-              shadowOpacity: 0.2,
-              shadowRadius: 4,
-              elevation: 4,
-              minHeight: 80, // Ensure minimum touchable area
-            }}
-            onPress={() => {
-              console.log("Choose Photo button pressed");
-              handleChooseFromGallery();
-            }}
-            activeOpacity={0.7}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }} // Increase touch area
-          >
-            <View className="bg-white/20 p-2 rounded-full mb-2">
-              <Ionicons name="images" size={24} color="white" />
+              <TouchableOpacity
+                className="w-[48%] items-center justify-center rounded-2xl"
+                style={{
+                  backgroundColor: colors.success,
+                  minHeight: 96,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  shadowColor: colors.success,
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.15,
+                  shadowRadius: 6,
+                  elevation: 4,
+                  paddingVertical: 16,
+                  paddingHorizontal: 12,
+                }}
+                onPress={() => {
+                  console.log("Choose Photo button pressed");
+                  handleChooseFromGallery();
+                }}
+                activeOpacity={0.85}
+              >
+                <View className="bg-white/20 p-3 rounded-full mb-2">
+                  <Ionicons name="images" size={24} color="white" />
+                </View>
+                <Text className="text-white font-semibold text-sm text-center">
+                  Choose Photo
+                </Text>
+              </TouchableOpacity>
             </View>
-            <Text className="text-white font-semibold text-center">
-              Choose Photo
-            </Text>
-          </TouchableOpacity>
+          </View>
         </View>
       </View>
 
-      <ScrollView
-        className="flex-1"
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
-        }
-        showsVerticalScrollIndicator={false}
-      >
-        <View className="p-4">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-xl font-bold" style={{ color: colors.text }}>
-              Recent Identifications
-            </Text>
-            <Text className="text-sm" style={{ color: colors.textSecondary }}>
-              {identifications.length} total
-            </Text>
-          </View>
-
-          {identifications.length === 0 ? (
-            <View
-              className="p-8 rounded-xl items-center"
-              style={{ backgroundColor: colors.surface }}
-            >
-              <View
-                className="w-16 h-16 rounded-full items-center justify-center mb-4"
-                style={{ backgroundColor: colors.primaryLight }}
-              >
-                <Ionicons name="leaf" size={32} color={colors.primary} />
+      {/* History List Card */}
+      <View className="mx-6 mt-4 mb-8">
+        <View
+          className="rounded-2xl shadow-sm border"
+          style={{
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+          }}
+        >
+          <View className="px-4 py-4">
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-row items-center">
+                <Ionicons name="time" size={18} color={colors.primary} />
+                <Text
+                  className="text-base font-semibold ml-2"
+                  style={{ color: colors.text }}
+                >
+                  Recent Identifications
+                </Text>
               </View>
-              <Text
-                className="text-lg font-semibold mb-2 text-center"
-                style={{ color: colors.text }}
-              >
-                No Identifications Yet
-              </Text>
-              <Text
-                className="text-center"
-                style={{ color: colors.textSecondary }}
-              >
-                Start identifying plants by taking a photo or choosing from your
-                gallery
+              <Text className="text-sm" style={{ color: colors.textSecondary }}>
+                {identifications.length} total
               </Text>
             </View>
-          ) : (
-            <View className="space-y-4">
-              {identifications.map((identification) => (
-                <TouchableOpacity
-                  key={identification._id}
-                  className="p-4 rounded-xl shadow-sm border"
-                  style={{
-                    backgroundColor: colors.surface,
-                    borderColor: colors.border,
-                  }}
-                  onPress={() => handleIdentificationPress(identification._id)}
-                >
-                  <View className="flex-row items-center">
-                    <View className="w-16 h-16 rounded-lg items-center justify-center mr-4">
-                      {identification.imageUrl ? (
-                        <Image
-                          source={{ uri: identification.imageUrl }}
-                          className="w-16 h-16 rounded-lg"
-                        />
-                      ) : (
-                        <View
-                          className="w-16 h-16 rounded-lg items-center justify-center"
-                          style={{ backgroundColor: colors.surfaceSecondary }}
-                        >
-                          <Ionicons
-                            name="leaf"
-                            size={24}
-                            color={colors.textSecondary}
-                          />
-                        </View>
-                      )}
-                    </View>
-                    <View className="flex-1">
-                      <Text
-                        className="text-lg font-semibold"
-                        style={{ color: colors.text }}
-                      >
-                        {identification.plantName}
-                      </Text>
-                      <View className="flex-row items-center mt-1">
-                        <View className="flex-row items-center">
-                          <Ionicons
-                            name="checkmark-circle"
-                            size={14}
-                            color={colors.success}
-                          />
-                          <Text
-                            className="ml-1 text-sm font-medium"
-                            style={{ color: colors.text }}
-                          >
-                            {identification.confidence.toFixed(1)}% confidence
-                          </Text>
-                        </View>
-                      </View>
-                      <Text
-                        className="text-xs mt-1"
-                        style={{ color: colors.textSecondary }}
-                      >
-                        {new Date(
-                          identification.createdAt
-                        ).toLocaleDateString()}
-                      </Text>
-                    </View>
+
+            <ScrollView
+              className="space-y-3"
+              refreshControl={
+                <RefreshControl
+                  refreshing={refreshing}
+                  onRefresh={handleRefresh}
+                />
+              }
+              showsVerticalScrollIndicator={false}
+            >
+              {identifications.length === 0 ? (
+                <View className="items-center py-8">
+                  <View
+                    className="w-16 h-16 rounded-full items-center justify-center mb-4"
+                    style={{ backgroundColor: colors.primaryLight }}
+                  >
+                    <Ionicons name="leaf" size={32} color={colors.primary} />
+                  </View>
+                  <Text
+                    className="text-lg font-semibold mb-2 text-center"
+                    style={{ color: colors.text }}
+                  >
+                    No Identifications Yet
+                  </Text>
+                  <Text
+                    className="text-center"
+                    style={{ color: colors.textSecondary }}
+                  >
+                    Start identifying plants by taking a photo or choosing from
+                    your gallery
+                  </Text>
+                </View>
+              ) : (
+                <View className="space-y-4">
+                  {identifications.map((identification) => (
                     <TouchableOpacity
-                      className="p-2 rounded-full"
-                      style={{ backgroundColor: colors.primaryLight }}
+                      key={identification._id}
+                      className="p-4 rounded-xl border"
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                      }}
                       onPress={() =>
-                        handleSaveIdentification(identification._id)
+                        handleIdentificationPress(identification._id)
                       }
                     >
-                      <Ionicons name="add" size={20} color={colors.primary} />
+                      <View className="flex-row items-center">
+                        <View className="w-16 h-16 rounded-lg items-center justify-center mr-4">
+                          {identification.imageUrl ? (
+                            <Image
+                              source={{ uri: identification.imageUrl }}
+                              className="w-16 h-16 rounded-lg"
+                            />
+                          ) : (
+                            <View
+                              className="w-16 h-16 rounded-lg items-center justify-center"
+                              style={{
+                                backgroundColor: colors.surfaceSecondary,
+                              }}
+                            >
+                              <Ionicons
+                                name="leaf"
+                                size={24}
+                                color={colors.textSecondary}
+                              />
+                            </View>
+                          )}
+                        </View>
+                        <View className="flex-1">
+                          <Text
+                            className="text-lg font-semibold"
+                            style={{ color: colors.text }}
+                          >
+                            {identification.plantName}
+                          </Text>
+                          <View className="flex-row items-center mt-1">
+                            <View className="flex-row items-center">
+                              <Ionicons
+                                name="checkmark-circle"
+                                size={14}
+                                color={colors.success}
+                              />
+                              <Text
+                                className="ml-1 text-sm font-medium"
+                                style={{ color: colors.text }}
+                              >
+                                {identification.confidence.toFixed(1)}%
+                                confidence
+                              </Text>
+                            </View>
+                          </View>
+                          <Text
+                            className="text-xs mt-1"
+                            style={{ color: colors.textSecondary }}
+                          >
+                            {new Date(
+                              identification.createdAt
+                            ).toLocaleDateString()}
+                          </Text>
+                        </View>
+                        <TouchableOpacity
+                          className="p-2 rounded-full"
+                          style={{ backgroundColor: colors.primaryLight }}
+                          onPress={() =>
+                            handleSaveIdentification(identification._id)
+                          }
+                        >
+                          <Ionicons
+                            name="add"
+                            size={20}
+                            color={colors.primary}
+                          />
+                        </TouchableOpacity>
+                      </View>
                     </TouchableOpacity>
-                  </View>
-                </TouchableOpacity>
-              ))}
-            </View>
-          )}
+                  ))}
+                </View>
+              )}
+            </ScrollView>
+          </View>
         </View>
-      </ScrollView>
+      </View>
 
       {/* Image Picker Modal */}
       <Modal
@@ -503,46 +544,63 @@ export default function IdentifyScreen() {
             <View className="w-10" />
           </View>
 
-          {/* Image Preview */}
-          <View className="flex-1 p-4">
+          {/* Image Preview Card */}
+          <View className="flex-1 mx-6 mt-4 mb-8">
             {selectedImage && (
-              <View className="flex-1">
-                <Image
-                  source={{ uri: selectedImage }}
-                  className="w-full h-80 rounded-xl mb-4"
-                  resizeMode="cover"
-                />
+              <View
+                className="rounded-2xl shadow-sm border overflow-hidden"
+                style={{
+                  backgroundColor: colors.surface,
+                  borderColor: colors.border,
+                }}
+              >
+                <View className="px-4 py-4">
+                  <View className="flex-row items-center mb-3">
+                    <Ionicons name="image" size={18} color={colors.primary} />
+                    <Text
+                      className="text-base font-semibold ml-2"
+                      style={{ color: colors.text }}
+                    >
+                      Preview Image
+                    </Text>
+                  </View>
+                  <Image
+                    source={{ uri: selectedImage }}
+                    className="w-full h-80 rounded-xl mb-4"
+                    resizeMode="cover"
+                  />
 
-                <View className="flex-row space-x-4">
-                  <TouchableOpacity
-                    className="flex-1 p-4 rounded-xl items-center"
-                    style={{
-                      backgroundColor: colors.error,
-                    }}
-                    onPress={() => {
-                      setShowImagePicker(false);
-                      setSelectedImage(null);
-                    }}
-                  >
-                    <Text className="text-white font-semibold">Cancel</Text>
-                  </TouchableOpacity>
+                  <View className="flex-row space-x-4">
+                    <TouchableOpacity
+                      className="flex-1 p-4 rounded-xl items-center"
+                      style={{
+                        backgroundColor: colors.error,
+                      }}
+                      onPress={() => {
+                        setShowImagePicker(false);
+                        setSelectedImage(null);
+                      }}
+                    >
+                      <Text className="text-white font-semibold">Cancel</Text>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    className="flex-1 p-4 rounded-xl items-center"
-                    style={{
-                      backgroundColor: colors.primary,
-                    }}
-                    onPress={handleIdentifyPlant}
-                    disabled={identifying}
-                  >
-                    {identifying ? (
-                      <ActivityIndicator color="white" />
-                    ) : (
-                      <Text className="text-white font-semibold">
-                        Identify Plant
-                      </Text>
-                    )}
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      className="flex-1 p-4 rounded-xl items-center"
+                      style={{
+                        backgroundColor: colors.primary,
+                      }}
+                      onPress={handleIdentifyPlant}
+                      disabled={identifying}
+                    >
+                      {identifying ? (
+                        <ActivityIndicator color="white" />
+                      ) : (
+                        <Text className="text-white font-semibold">
+                          Identify Plant
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  </View>
                 </View>
               </View>
             )}
@@ -555,299 +613,412 @@ export default function IdentifyScreen() {
         visible={!!currentIdentification}
         animationType="slide"
         presentationStyle="pageSheet"
+        statusBarTranslucent={true}
       >
         <View className="flex-1" style={{ backgroundColor: colors.background }}>
           {/* Modal Header */}
           <View
-            className="flex-row items-center justify-between p-4 border-b"
             style={{
               backgroundColor: colors.surface,
               borderBottomColor: colors.border,
               paddingTop: 50,
             }}
+            className="border-b"
           >
-            <TouchableOpacity
-              onPress={() => setCurrentIdentification(null)}
-              className="p-2"
-            >
-              <Ionicons name="close" size={24} color={colors.text} />
-            </TouchableOpacity>
-            <Text
-              className="text-lg font-semibold"
-              style={{ color: colors.text }}
-            >
-              Identification Result
-            </Text>
-            <View className="w-10" />
+            <View className="px-4 py-3">
+              <View className="flex-row items-center justify-between">
+                <View className="flex-row items-center flex-1">
+                  <TouchableOpacity
+                    onPress={() => setCurrentIdentification(null)}
+                    className="p-2 rounded-full mr-3"
+                    style={{ backgroundColor: colors.surfaceSecondary }}
+                  >
+                    <Ionicons name="close" size={20} color={colors.text} />
+                  </TouchableOpacity>
+                  <View className="flex-1">
+                    <Text
+                      className="text-base font-semibold"
+                      style={{ color: colors.text }}
+                    >
+                      Identification Result
+                    </Text>
+                    <Text
+                      className="text-xs mt-0.5"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      Plant identified with AI
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            </View>
           </View>
 
           {/* Results Content */}
-          <ScrollView className="flex-1 p-4">
+          <ScrollView
+            className="flex-1"
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ paddingBottom: 100 }}
+          >
             {currentIdentification && (
-              <View className="space-y-6">
-                {/* Plant Image */}
+              <View className="mx-6 mt-4 space-y-4">
+                {/* Plant Image Card */}
                 {currentIdentification.imageUrl && (
-                  <Image
-                    source={{ uri: currentIdentification.imageUrl }}
-                    className="w-full h-64 rounded-xl"
-                    resizeMode="cover"
-                  />
+                  <View
+                    className="rounded-2xl shadow-sm border overflow-hidden mb-6"
+                    style={{
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    }}
+                  >
+                    <Image
+                      source={{ uri: currentIdentification.imageUrl }}
+                      className="w-full h-72"
+                      resizeMode="cover"
+                    />
+                  </View>
                 )}
 
-                {/* Plant Info */}
+                {/* Plant Info Card */}
                 <View
-                  className="p-4 rounded-xl"
-                  style={{ backgroundColor: colors.surface }}
+                  className="rounded-2xl shadow-sm border overflow-hidden mb-6"
+                  style={{
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
+                  }}
                 >
-                  <Text
-                    className="text-2xl font-bold mb-2"
-                    style={{ color: colors.text }}
-                  >
-                    {currentIdentification.plantName}
-                  </Text>
-                  <Text
-                    className="text-lg italic mb-3"
-                    style={{ color: colors.textSecondary }}
-                  >
-                    {currentIdentification.scientificName}
-                  </Text>
-
-                  <View className="flex-row items-center mb-3">
-                    <View
-                      className="px-3 py-1 rounded-full"
-                      style={{
-                        backgroundColor:
-                          currentIdentification.confidence >= 80
-                            ? colors.success + "20"
-                            : currentIdentification.confidence >= 60
-                            ? colors.warning + "20"
-                            : colors.error + "20",
-                      }}
-                    >
+                  <View className="px-4 py-4">
+                    <View className="flex-row items-center mb-4">
+                      <Ionicons name="leaf" size={20} color={colors.primary} />
                       <Text
-                        className="font-semibold"
+                        className="text-xl font-bold ml-2"
+                        style={{ color: colors.text }}
+                      >
+                        Plant Details
+                      </Text>
+                    </View>
+
+                    <Text
+                      className="text-2xl font-bold mb-2"
+                      style={{ color: colors.text }}
+                    >
+                      {currentIdentification.plantName}
+                    </Text>
+                    <Text
+                      className="text-lg italic mb-4"
+                      style={{ color: colors.textSecondary }}
+                    >
+                      {currentIdentification.scientificName}
+                    </Text>
+
+                    <View className="flex-row items-center mb-4">
+                      <View
+                        className="px-4 py-2 rounded-full flex-row items-center"
                         style={{
-                          color:
+                          backgroundColor:
+                            currentIdentification.confidence >= 80
+                              ? colors.success + "20"
+                              : currentIdentification.confidence >= 60
+                              ? colors.warning + "20"
+                              : colors.error + "20",
+                        }}
+                      >
+                        <Ionicons
+                          name={
+                            currentIdentification.confidence >= 80
+                              ? "checkmark-circle"
+                              : currentIdentification.confidence >= 60
+                              ? "alert-circle"
+                              : "warning"
+                          }
+                          size={18}
+                          color={
                             currentIdentification.confidence >= 80
                               ? colors.success
                               : currentIdentification.confidence >= 60
                               ? colors.warning
-                              : colors.error,
-                        }}
+                              : colors.error
+                          }
+                        />
+                        <Text
+                          className="font-semibold ml-2"
+                          style={{
+                            color:
+                              currentIdentification.confidence >= 80
+                                ? colors.success
+                                : currentIdentification.confidence >= 60
+                                ? colors.warning
+                                : colors.error,
+                          }}
+                        >
+                          {currentIdentification.confidence.toFixed(1)}%
+                          confidence
+                        </Text>
+                      </View>
+                    </View>
+
+                    {currentIdentification.description && (
+                      <Text
+                        className="text-base mb-6"
+                        style={{ color: colors.text }}
                       >
-                        {currentIdentification.confidence.toFixed(1)}%
-                        confidence
+                        {currentIdentification.description}
                       </Text>
+                    )}
+
+                    {/* Plant Details Grid */}
+                    <View className="space-y-4">
+                      {currentIdentification.family && (
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              Family
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.family}
+                          </Text>
+                        </View>
+                      )}
+
+                      {currentIdentification.origin && (
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              Origin
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.origin}
+                          </Text>
+                        </View>
+                      )}
+
+                      {currentIdentification.growthRate && (
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              Growth Rate
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.growthRate}
+                          </Text>
+                        </View>
+                      )}
+
+                      {currentIdentification.maxHeight && (
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              Max Height
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.maxHeight}
+                          </Text>
+                        </View>
+                      )}
+
+                      {currentIdentification.toxicity && (
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              Toxicity
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.toxicity}
+                          </Text>
+                        </View>
+                      )}
                     </View>
                   </View>
-
-                  {currentIdentification.description && (
-                    <Text
-                      className="text-base mb-4"
-                      style={{ color: colors.text }}
-                    >
-                      {currentIdentification.description}
-                    </Text>
-                  )}
-
-                  {/* Plant Details */}
-                  {currentIdentification.family && (
-                    <View className="mb-3">
-                      <Text
-                        className="text-sm font-semibold"
-                        style={{ color: colors.textSecondary }}
-                      >
-                        Family
-                      </Text>
-                      <Text
-                        className="text-base"
-                        style={{ color: colors.text }}
-                      >
-                        {currentIdentification.family}
-                      </Text>
-                    </View>
-                  )}
-
-                  {currentIdentification.origin && (
-                    <View className="mb-3">
-                      <Text
-                        className="text-sm font-semibold"
-                        style={{ color: colors.textSecondary }}
-                      >
-                        Origin
-                      </Text>
-                      <Text
-                        className="text-base"
-                        style={{ color: colors.text }}
-                      >
-                        {currentIdentification.origin}
-                      </Text>
-                    </View>
-                  )}
-
-                  {currentIdentification.growthRate && (
-                    <View className="mb-3">
-                      <Text
-                        className="text-sm font-semibold"
-                        style={{ color: colors.textSecondary }}
-                      >
-                        Growth Rate
-                      </Text>
-                      <Text
-                        className="text-base"
-                        style={{ color: colors.text }}
-                      >
-                        {currentIdentification.growthRate}
-                      </Text>
-                    </View>
-                  )}
-
-                  {currentIdentification.maxHeight && (
-                    <View className="mb-3">
-                      <Text
-                        className="text-sm font-semibold"
-                        style={{ color: colors.textSecondary }}
-                      >
-                        Max Height
-                      </Text>
-                      <Text
-                        className="text-base"
-                        style={{ color: colors.text }}
-                      >
-                        {currentIdentification.maxHeight}
-                      </Text>
-                    </View>
-                  )}
-
-                  {currentIdentification.toxicity && (
-                    <View className="mb-3">
-                      <Text
-                        className="text-sm font-semibold"
-                        style={{ color: colors.textSecondary }}
-                      >
-                        Toxicity
-                      </Text>
-                      <Text
-                        className="text-base"
-                        style={{ color: colors.text }}
-                      >
-                        {currentIdentification.toxicity}
-                      </Text>
-                    </View>
-                  )}
                 </View>
 
-                {/* Care Instructions */}
+                {/* Care Instructions Card */}
                 {currentIdentification.careInstructions && (
                   <View
-                    className="p-4 rounded-xl"
-                    style={{ backgroundColor: colors.surface }}
+                    className="rounded-2xl shadow-sm border overflow-hidden"
+                    style={{
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    }}
                   >
-                    <Text
-                      className="text-xl font-bold mb-4"
-                      style={{ color: colors.text }}
-                    >
-                      Care Instructions
-                    </Text>
-
-                    <View className="space-y-4">
-                      <View>
+                    <View className="px-4 py-4">
+                      <View className="flex-row items-center mb-4">
+                        <Ionicons
+                          name="water"
+                          size={20}
+                          color={colors.primary}
+                        />
                         <Text
-                          className="text-sm font-semibold mb-1"
-                          style={{ color: colors.textSecondary }}
-                        >
-                          💧 Watering
-                        </Text>
-                        <Text
-                          className="text-base"
+                          className="text-xl font-bold ml-2"
                           style={{ color: colors.text }}
                         >
-                          {currentIdentification.careInstructions.watering}
+                          Care Instructions
                         </Text>
                       </View>
 
-                      <View>
-                        <Text
-                          className="text-sm font-semibold mb-1"
-                          style={{ color: colors.textSecondary }}
-                        >
-                          ☀️ Light
-                        </Text>
-                        <Text
-                          className="text-base"
-                          style={{ color: colors.text }}
-                        >
-                          {currentIdentification.careInstructions.light}
-                        </Text>
-                      </View>
+                      <View className="space-y-4">
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              💧 Watering
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.careInstructions.watering}
+                          </Text>
+                        </View>
 
-                      <View>
-                        <Text
-                          className="text-sm font-semibold mb-1"
-                          style={{ color: colors.textSecondary }}
-                        >
-                          🌡️ Temperature
-                        </Text>
-                        <Text
-                          className="text-base"
-                          style={{ color: colors.text }}
-                        >
-                          {currentIdentification.careInstructions.temperature}
-                        </Text>
-                      </View>
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              ☀️ Light
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.careInstructions.light}
+                          </Text>
+                        </View>
 
-                      <View>
-                        <Text
-                          className="text-sm font-semibold mb-1"
-                          style={{ color: colors.textSecondary }}
-                        >
-                          💨 Humidity
-                        </Text>
-                        <Text
-                          className="text-base"
-                          style={{ color: colors.text }}
-                        >
-                          {currentIdentification.careInstructions.humidity}
-                        </Text>
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              🌡️ Temperature
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.careInstructions.temperature}
+                          </Text>
+                        </View>
+
+                        <View className="flex-row items-center">
+                          <View className="w-32">
+                            <Text
+                              className="text-sm font-semibold"
+                              style={{ color: colors.textSecondary }}
+                            >
+                              💨 Humidity
+                            </Text>
+                          </View>
+                          <Text
+                            className="text-base flex-1"
+                            style={{ color: colors.text }}
+                          >
+                            {currentIdentification.careInstructions.humidity}
+                          </Text>
+                        </View>
                       </View>
                     </View>
                   </View>
                 )}
-
-                {/* Action Buttons */}
-                <View className="flex-row space-x-4">
-                  <TouchableOpacity
-                    className="flex-1 p-4 rounded-xl items-center"
-                    style={{
-                      backgroundColor: colors.success,
-                    }}
-                    onPress={async () => {
-                      if (currentIdentification) {
-                        await handleSaveIdentification(
-                          currentIdentification._id
-                        );
-                        setCurrentIdentification(null);
-                      }
-                    }}
-                  >
-                    <Text className="text-white font-semibold">
-                      Save to Garden
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    className="flex-1 p-4 rounded-xl items-center"
-                    style={{
-                      backgroundColor: colors.primary,
-                    }}
-                    onPress={() => setCurrentIdentification(null)}
-                  >
-                    <Text className="text-white font-semibold">Done</Text>
-                  </TouchableOpacity>
-                </View>
               </View>
             )}
           </ScrollView>
+
+          {/* Fixed Action Buttons */}
+          <View
+            className="p-6 border-t"
+            style={{
+              borderTopColor: colors.border,
+              backgroundColor: colors.background,
+            }}
+          >
+            <View className="flex-row space-x-4">
+              <TouchableOpacity
+                onPress={() => setCurrentIdentification(null)}
+                className="flex-1 py-4 rounded-2xl border-2"
+                style={{
+                  borderColor: colors.border,
+                  backgroundColor: colors.surface,
+                }}
+                activeOpacity={0.7}
+              >
+                <Text
+                  className="text-center font-bold text-base"
+                  style={{ color: colors.text }}
+                >
+                  Close
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={async () => {
+                  if (currentIdentification) {
+                    await handleSaveIdentification(currentIdentification._id);
+                    setCurrentIdentification(null);
+                  }
+                }}
+                className="flex-1 py-4 rounded-2xl"
+                style={{
+                  backgroundColor: colors.success,
+                  shadowColor: colors.success,
+                  shadowOffset: {
+                    width: 0,
+                    height: 2,
+                  },
+                  shadowOpacity: 0.25,
+                  shadowRadius: 3.84,
+                  elevation: 5,
+                }}
+                activeOpacity={0.8}
+              >
+                <Text className="text-center font-bold text-base text-white">
+                  Save to Garden
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
         </View>
       </Modal>
     </View>

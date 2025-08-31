@@ -1,8 +1,7 @@
-import * as Notifications from 'expo-notifications';
-import * as Device from 'expo-device';
-import { Platform } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import api from './api';
+import * as Notifications from "expo-notifications";
+import * as Device from "expo-device";
+import { Platform } from "react-native";
+import api from "./api";
 
 // Configure notification behavior
 Notifications.setNotificationHandler({
@@ -10,16 +9,18 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge: true,
+    shouldShowBanner: true,
+    shouldShowList: true,
   }),
 });
 
 export interface NotificationData {
-  type: 'plant_care' | 'weather_alert' | 'task_reminder' | 'health_alert';
+  type: "plant_care" | "weather_alert" | "task_reminder" | "health_alert";
   plantId?: string;
   plantName?: string;
-  taskType?: 'watering' | 'fertilizing' | 'pruning' | 'repotting';
-  weatherType?: 'frost' | 'heat' | 'storm' | 'drought';
-  severity?: 'low' | 'medium' | 'high' | 'urgent';
+  taskType?: "watering" | "fertilizing" | "pruning" | "repotting";
+  weatherType?: "frost" | "heat" | "storm" | "drought";
+  severity?: "low" | "medium" | "high" | "urgent";
   message: string;
   data?: any;
 }
@@ -31,70 +32,71 @@ class NotificationService {
   async initialize() {
     try {
       // Request permissions
-      const { status: existingStatus } = await Notifications.getPermissionsAsync();
+      const { status: existingStatus } =
+        await Notifications.getPermissionsAsync();
       let finalStatus = existingStatus;
-      
-      if (existingStatus !== 'granted') {
+
+      if (existingStatus !== "granted") {
         const { status } = await Notifications.requestPermissionsAsync();
         finalStatus = status;
       }
-      
-      if (finalStatus !== 'granted') {
-        console.log('Notification permissions not granted');
+
+      if (finalStatus !== "granted") {
+        console.log("Notification permissions not granted");
         return false;
       }
 
       // Get push token
       if (Device.isDevice) {
         const token = await Notifications.getExpoPushTokenAsync({
-          projectId: 'your-expo-project-id', // Replace with your Expo project ID
+          projectId: "c19719c6-e6fa-4dc7-9622-5244ace3d71e",
         });
         this.expoPushToken = token.data;
-        
+
         // Save token to backend
         await this.saveTokenToBackend(token.data);
-        
-        console.log('Push token:', token.data);
+
+        console.log("Push token:", token.data);
       } else {
-        console.log('Must use physical device for Push Notifications');
+        console.log("Must use physical device for Push Notifications");
       }
 
       // Configure notification channels for Android
-      if (Platform.OS === 'android') {
+      if (Platform.OS === "android") {
         await this.setupAndroidChannels();
       }
 
       return true;
     } catch (error) {
-      console.error('Error initializing notifications:', error);
+      console.error("Error initializing notifications:", error);
       return false;
     }
   }
 
   // Setup Android notification channels
   private async setupAndroidChannels() {
-    await Notifications.setNotificationChannelAsync('plant-care', {
-      name: 'Plant Care',
+    await Notifications.setNotificationChannelAsync("plant-care", {
+      name: "Plant Care",
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#FF231F7C',
-      sound: 'default',
+      lightColor: "#FF231F7C",
+      sound: "default",
     });
 
-    await Notifications.setNotificationChannelAsync('weather-alerts', {
-      name: 'Weather Alerts',
+    await Notifications.setNotificationChannelAsync("weather-alerts", {
+      name: "Weather Alerts",
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#FF231F7C',
-      sound: 'default',
+      lightColor: "#FF231F7C",
+      sound: "default",
     });
 
-    await Notifications.setNotificationChannelAsync('task-reminders', {
-      name: 'Task Reminders',
+    await Notifications.setNotificationChannelAsync("task-reminders", {
+      name: "Task Reminders",
       importance: Notifications.AndroidImportance.DEFAULT,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#FF231F7C',
-      sound: 'default',
+      lightColor: "#FF231F7C",
+      sound: "default",
     });
   }
 
@@ -103,118 +105,125 @@ class NotificationService {
     try {
       await api.updateNotificationToken(token);
     } catch (error) {
-      console.error('Error saving notification token:', error);
+      console.error("Error saving notification token:", error);
     }
   }
 
   // Send local notification
   async sendLocalNotification(notification: NotificationData) {
     try {
-      const channelId = this.getChannelId(notification.type);
-      
       await Notifications.scheduleNotificationAsync({
         content: {
           title: this.getNotificationTitle(notification),
           body: notification.message,
           data: notification.data || {},
-          sound: 'default',
+          sound: "default",
           priority: Notifications.AndroidNotificationPriority.HIGH,
         },
         trigger: null, // Send immediately
       });
     } catch (error) {
-      console.error('Error sending local notification:', error);
+      console.error("Error sending local notification:", error);
     }
   }
 
   // Schedule notification for future
-  async scheduleNotification(notification: NotificationData, trigger: Notifications.NotificationTriggerInput) {
+  async scheduleNotification(
+    notification: NotificationData,
+    trigger: Notifications.NotificationTriggerInput
+  ) {
     try {
-      const channelId = this.getChannelId(notification.type);
-      
       await Notifications.scheduleNotificationAsync({
         content: {
           title: this.getNotificationTitle(notification),
           body: notification.message,
           data: notification.data || {},
-          sound: 'default',
+          sound: "default",
           priority: Notifications.AndroidNotificationPriority.HIGH,
         },
         trigger,
       });
     } catch (error) {
-      console.error('Error scheduling notification:', error);
+      console.error("Error scheduling notification:", error);
     }
   }
 
   // Get appropriate channel ID
   private getChannelId(type: string): string {
     switch (type) {
-      case 'plant_care':
-      case 'health_alert':
-        return 'plant-care';
-      case 'weather_alert':
-        return 'weather-alerts';
-      case 'task_reminder':
-        return 'task-reminders';
+      case "plant_care":
+      case "health_alert":
+        return "plant-care";
+      case "weather_alert":
+        return "weather-alerts";
+      case "task_reminder":
+        return "task-reminders";
       default:
-        return 'plant-care';
+        return "plant-care";
     }
   }
 
   // Get notification title based on type
   private getNotificationTitle(notification: NotificationData): string {
     switch (notification.type) {
-      case 'plant_care':
+      case "plant_care":
         return `🌱 ${notification.plantName} needs care`;
-      case 'weather_alert':
+      case "weather_alert":
         return `🌤️ Weather Alert`;
-      case 'task_reminder':
+      case "task_reminder":
         return `📋 Task Reminder`;
-      case 'health_alert':
+      case "health_alert":
         return `⚠️ Plant Health Alert`;
       default:
-        return 'GardenGenius';
+        return "GardenGenius";
     }
   }
 
   // Plant care notifications
-  async sendPlantCareNotification(plantName: string, taskType: string, isOverdue: boolean = false) {
-    const message = isOverdue 
+  async sendPlantCareNotification(
+    plantName: string,
+    taskType: string,
+    isOverdue: boolean = false
+  ) {
+    const message = isOverdue
       ? `Your ${plantName} is overdue for ${taskType}. Please care for it soon!`
       : `Time to ${taskType} your ${plantName}`;
 
     await this.sendLocalNotification({
-      type: 'plant_care',
+      type: "plant_care",
       plantName,
       taskType: taskType as any,
-      severity: isOverdue ? 'urgent' : 'medium',
+      severity: isOverdue ? "urgent" : "medium",
       message,
-      data: { plantName, taskType, isOverdue }
+      data: { plantName, taskType, isOverdue },
     });
   }
 
   // Weather alert notifications
-  async sendWeatherAlertNotification(weatherType: string, description: string, severity: string) {
+  async sendWeatherAlertNotification(
+    weatherType: string,
+    description: string,
+    severity: string
+  ) {
     await this.sendLocalNotification({
-      type: 'weather_alert',
+      type: "weather_alert",
       weatherType: weatherType as any,
       severity: severity as any,
       message: description,
-      data: { weatherType, severity }
+      data: { weatherType, severity },
     });
   }
 
   // Health alert notifications
   async sendHealthAlertNotification(plantName: string, healthStatus: string) {
     const message = `Your ${plantName} needs attention. Current status: ${healthStatus}`;
-    
+
     await this.sendLocalNotification({
-      type: 'health_alert',
+      type: "health_alert",
       plantName,
-      severity: 'high',
+      severity: "high",
       message,
-      data: { plantName, healthStatus }
+      data: { plantName, healthStatus },
     });
   }
 
@@ -236,7 +245,7 @@ class NotificationService {
   // Check if notifications are enabled
   async areNotificationsEnabled(): Promise<boolean> {
     const settings = await this.getNotificationSettings();
-    return settings.status === 'granted';
+    return settings.status === "granted";
   }
 }
 

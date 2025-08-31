@@ -45,6 +45,12 @@ const plantSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    category: {
+      type: String,
+      enum: ["Indoor", "Outdoor", "Succulent", "Herb", "Flower", "Tree", "Other"],
+      required: true,
+      default: "Indoor"
+    },
     lastWatered: {
       type: Date,
       default: Date.now,

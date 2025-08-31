@@ -111,15 +111,42 @@ export default function HomeScreen() {
     try {
       setLoading(true);
 
+      // Wait a bit to ensure auth token is properly set
+      await new Promise(resolve => setTimeout(resolve, 100));
+
       // Get user location first
       await loadUserLocation();
 
       // Load data sequentially to ensure proper dependency
-      await loadPlants();
-      await loadTasks();
-      await loadWeather();
-      await loadWeatherAlerts(); // Load weather alerts after weather
-      await loadStats(); // Load stats after tasks to get accurate count
+      try {
+        await loadPlants();
+      } catch (error) {
+        console.error("Error loading plants:", error);
+      }
+
+      try {
+        await loadTasks();
+      } catch (error) {
+        console.error("Error loading tasks:", error);
+      }
+
+      try {
+        await loadWeather();
+      } catch (error) {
+        console.error("Error loading weather:", error);
+      }
+
+      try {
+        await loadWeatherAlerts();
+      } catch (error) {
+        console.error("Error loading weather alerts:", error);
+      }
+
+      try {
+        await loadStats();
+      } catch (error) {
+        console.error("Error loading stats:", error);
+      }
     } catch (error) {
       console.error("Error loading data:", error);
       Alert.alert("Error", "Failed to load data. Please try again.");
@@ -185,13 +212,42 @@ export default function HomeScreen() {
 
   const loadTasks = async () => {
     try {
-      const response = await api.getTodayTasks();
-      if (response.success) {
-        setTasks(response.data);
-      } else {
-        console.error("Error loading tasks:", response.error);
-        setTasks([]);
+      // Get plant care tasks
+      const plantTasksResponse = await api.getTodayTasks();
+      console.log("Plant tasks response:", plantTasksResponse); // Debug log
+      let plantTasks = [];
+      if (plantTasksResponse.success) {
+        plantTasks = plantTasksResponse.data.filter((task) => task?.id);
       }
+
+      // Get custom tasks
+      const customTasksResponse = await api.getAllTasks({
+        status: "pending",
+        due: "today",
+      });
+      console.log("Custom tasks response:", customTasksResponse); // Debug log
+      let customTasks = [];
+      if (customTasksResponse.success) {
+        customTasks = customTasksResponse.data.map((task) => ({
+          id: task._id,
+          type: task.category,
+          plantName: task.plantId?.name || task.title,
+          dueDate: task.dueDate,
+          completed: task.status === "completed",
+          isOverdue: task.isOverdue,
+          daysOverdue: task.daysOverdue,
+          priority: task.priority === "urgent" ? "high" : "normal",
+        }));
+      }
+
+      // Combine and deduplicate tasks
+      const allTasks = [...plantTasks, ...customTasks];
+      const uniqueTasks = allTasks.filter(
+        (task, index, self) => index === self.findIndex((t) => t.id === task.id)
+      );
+
+      console.log("Final tasks:", uniqueTasks); // Debug log
+      setTasks(uniqueTasks);
     } catch (error) {
       console.error("Error loading tasks:", error);
       setTasks([]);
@@ -419,15 +475,7 @@ export default function HomeScreen() {
       >
         {/* Weather Widget */}
         {weather && (
-          <View
-            className="mx-4 mt-6 rounded-2xl shadow-md border"
-            style={{
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              padding: 0,
-              overflow: "hidden",
-            }}
-          >
+          <View className="mx-4 mt-6">
             <WeatherWidget
               temperature={weather.temperature}
               condition={weather.condition}
@@ -513,27 +561,8 @@ export default function HomeScreen() {
 
         {/* Stats Overview Section */}
         {stats && (
-          <View
-            className="mx-4 mt-6 rounded-2xl shadow-md border"
-            style={{
-              backgroundColor: colors.surface,
-              borderColor: colors.border,
-              padding: 0,
-              overflow: "hidden",
-            }}
-          >
-            <View className="flex-row items-center px-6 pt-6 pb-2">
-              <Ionicons name="stats-chart" size={20} color={colors.primary} />
-              <Text
-                className="text-xl font-bold ml-2"
-                style={{ color: colors.text }}
-              >
-                Your Stats
-              </Text>
-            </View>
-            <View className="px-6 pb-6">
-              <StatsOverview stats={stats} />
-            </View>
+          <View className="mx-4 mt-6">
+            <StatsOverview stats={stats} />
           </View>
         )}
 
