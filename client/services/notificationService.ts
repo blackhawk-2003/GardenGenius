@@ -31,6 +31,13 @@ class NotificationService {
   // Initialize notification service
   async initialize() {
     try {
+      // Check if running in Expo Go
+      const isExpoGo = !Device.isDevice && __DEV__;
+      if (isExpoGo) {
+        console.log("Running in Expo Go - notifications are disabled");
+        return false;
+      }
+
       // Request permissions
       const { status: existingStatus } =
         await Notifications.getPermissionsAsync();
@@ -48,22 +55,32 @@ class NotificationService {
 
       // Get push token
       if (Device.isDevice) {
-        const token = await Notifications.getExpoPushTokenAsync({
-          projectId: "c19719c6-e6fa-4dc7-9622-5244ace3d71e",
-        });
-        this.expoPushToken = token.data;
+        try {
+          const token = await Notifications.getExpoPushTokenAsync({
+            projectId: "c19719c6-e6fa-4dc7-9622-5244ace3d71e",
+          });
+          this.expoPushToken = token.data;
 
-        // Save token to backend
-        await this.saveTokenToBackend(token.data);
+          // Save token to backend
+          await this.saveTokenToBackend(token.data);
 
-        console.log("Push token:", token.data);
+          console.log("Push token:", token.data);
+        } catch (error) {
+          console.log("Error getting push token:", error);
+          // Continue without push notifications
+        }
       } else {
         console.log("Must use physical device for Push Notifications");
       }
 
       // Configure notification channels for Android
       if (Platform.OS === "android") {
-        await this.setupAndroidChannels();
+        try {
+          await this.setupAndroidChannels();
+        } catch (error) {
+          console.log("Error setting up Android channels:", error);
+          // Continue without notification channels
+        }
       }
 
       return true;
@@ -112,6 +129,16 @@ class NotificationService {
   // Send local notification
   async sendLocalNotification(notification: NotificationData) {
     try {
+      // Check if running in Expo Go
+      const isExpoGo = !Device.isDevice && __DEV__;
+      if (isExpoGo) {
+        console.log("Notification suppressed in Expo Go:", {
+          title: this.getNotificationTitle(notification),
+          body: notification.message,
+        });
+        return;
+      }
+
       await Notifications.scheduleNotificationAsync({
         content: {
           title: this.getNotificationTitle(notification),
@@ -133,6 +160,17 @@ class NotificationService {
     trigger: Notifications.NotificationTriggerInput
   ) {
     try {
+      // Check if running in Expo Go
+      const isExpoGo = !Device.isDevice && __DEV__;
+      if (isExpoGo) {
+        console.log("Scheduled notification suppressed in Expo Go:", {
+          title: this.getNotificationTitle(notification),
+          body: notification.message,
+          trigger,
+        });
+        return;
+      }
+
       await Notifications.scheduleNotificationAsync({
         content: {
           title: this.getNotificationTitle(notification),

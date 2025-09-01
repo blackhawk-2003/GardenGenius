@@ -4,7 +4,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 const getServerUrl = () => {
   // For development, try different IPs based on environment
   // In production, this would be your actual server URL
-  return "http://10.184.223.128:3000/api"; // Android emulator default
+  return "http://10.23.11.128:3000/api"; // Android emulator default
 };
 
 // Use the correct localhost URL for React Native development

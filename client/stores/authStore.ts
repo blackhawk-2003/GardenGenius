@@ -75,15 +75,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           const controller = new AbortController();
           const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 second timeout
 
-          const response = await fetch(
-            "http://10.184.223.128:3000/api/auth/me",
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-              },
-              signal: controller.signal,
-            }
-          );
+          const response = await fetch("http://10.23.11.128:3000/api/auth/me", {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+            signal: controller.signal,
+          });
 
           clearTimeout(timeoutId);
 
@@ -173,17 +170,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
 
-      const response = await fetch(
-        "http://10.184.223.128:3000/api/auth/login",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-          signal: controller.signal,
-        }
-      );
+      const response = await fetch("http://10.23.11.128:3000/api/auth/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+        signal: controller.signal,
+      });
 
       clearTimeout(timeoutId);
       console.log(

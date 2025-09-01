@@ -94,7 +94,7 @@ export default function LoginScreen() {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
-        const serverUrl = "http://10.184.223.128:3000/health";
+        const serverUrl = "http://10.23.11.128:3000/health";
         console.log(`LoginScreen: Testing server at ${serverUrl}`);
 
         const testResponse = await fetch(serverUrl, {
